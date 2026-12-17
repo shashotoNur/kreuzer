@@ -9,7 +9,9 @@
 # The archive is written next to the data directory, not inside it, so a backup
 # never contains older backups. -C keeps the stored paths relative.
 cli_backup() {
-  local out="$DATA.$(date +%Y%m%d-%H%M%S).tar.gz"
+  local out stamp
+  printf -v stamp '%(%Y%m%d-%H%M%S)T' -1
+  out="$DATA.$stamp.tar.gz"
   [[ -d $DATA ]] || log_die "no data directory at $DATA"
   tar -czf "$out" -C "${DATA%/*}" "${DATA##*/}" && echo "$out"
 }

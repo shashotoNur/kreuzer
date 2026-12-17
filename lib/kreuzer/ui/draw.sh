@@ -13,11 +13,12 @@
 
 MONTH_LABEL=""; DAY_LABEL=""; LBL_M=""; LBL_D=""
 
-# Month and day names come from date(1), which forks, so they are recomputed only
-# when the value changed.
+# Month and day names come from date(1), which forks, so they are recomputed
+# only when the value changed. LC_ALL=C keeps them English: the rest of the
+# interface is English, and a localized month name would mix languages.
 draw_update_labels() {
-  if [[ $LBL_M != "$MONTH" ]]; then MONTH_LABEL=$(date -d "$MONTH-01" '+%B %Y'); LBL_M=$MONTH; fi
-  if [[ $LBL_D != "$DAY" ]]; then DAY_LABEL=$(date -d "$DAY" '+%a %d/%m/%Y'); LBL_D=$DAY; fi
+  if [[ $LBL_M != "$MONTH" ]]; then MONTH_LABEL=$(LC_ALL=C date -d "$MONTH-01" '+%B %Y'); LBL_M=$MONTH; fi
+  if [[ $LBL_D != "$DAY" ]]; then DAY_LABEL=$(LC_ALL=C date -d "$DAY" '+%a %d/%m/%Y'); LBL_D=$DAY; fi
 }
 
 draw_header() {

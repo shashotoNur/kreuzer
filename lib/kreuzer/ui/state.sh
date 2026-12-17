@@ -30,7 +30,7 @@ VIZBUF=""
 MSG=""             # one-line message above the footer
 VIZFN=""
 
-TXSORT=date; TXREV=1       # transaction list sort key and direction (1 = descending)
+TXSORT="date"; TXREV=1     # transaction list sort key and direction (1 = descending)
 CATSORT=manual; CATREV=0
 WALSORT=manual; WALREV=0
 QUERY=""                   # last search query

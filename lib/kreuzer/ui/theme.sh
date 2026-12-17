@@ -16,7 +16,8 @@ RST=$'\e[0m'; BOLD=$'\e[1m'
 NOCOL=0
 if [[ -n ${NO_COLOR:-} ]]; then
   NOCOL=1
-  C_TXT= C_DIM= C_ACC= C_OK= C_WARN= C_BAD= C_INC= C_EXP= C_XFR=; BG_SEL=$'\e[7m'
+  C_TXT=''; C_DIM=''; C_ACC=''; C_OK=''; C_WARN=''; C_BAD=''; C_INC=''; C_EXP=''; C_XFR=''
+  BG_SEL=$'\e[7m'
 else
   C_TXT=$'\e[38;2;205;210;222m'; C_DIM=$'\e[38;2;122;128;146m'; C_ACC=$'\e[38;2;150;190;232m'
   C_OK=$'\e[38;2;168;218;168m'; C_WARN=$'\e[38;2;236;204;146m'; C_BAD=$'\e[38;2;236;156;156m'

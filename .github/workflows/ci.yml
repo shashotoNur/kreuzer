@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Ubuntu's default awk is mawk. kreuzer needs GNU awk, so install it and
+      # print the version to make a wrong default visible in the log.
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gawk bats shellcheck tmux
+          awk --version | head -1
+
+      - name: Lint
+        run: make check
+
+      - name: Tests
+        run: make test
+
+      - name: Single-file build
+        run: |
+          make dist
+          bash dist/kreuzer --version
