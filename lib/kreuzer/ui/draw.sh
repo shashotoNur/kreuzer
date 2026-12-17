@@ -53,7 +53,7 @@ draw_list() {
   local n=${#ROWS_DATA[@]} i r=$((BY0 + 2)) pos=""
   screen_title
   ((SELECTABLE && n)) && pos="$((SEL + 1))/$n"
-  canvas_put "$BY0" "$LX" "${BOLD}${C_ACC}${TL:0:LW-${#pos}-1}${RST}"
+    text_clip "$TL" $((LW - ${#pos} - 1)); canvas_put "$BY0" "$LX" "${BOLD}${C_ACC}$CLIP${RST}"
   [[ -n $pos ]] && canvas_put "$BY0" $((LX + LW - ${#pos})) "${C_DIM}$pos${RST}"
   [[ -n $CH ]] && canvas_put $((BY0 + 1)) "$LX" "${C_DIM}${CH:0:LW}${RST}"
   if ((n == 0)); then canvas_put "$r" "$LX" "${C_DIM}Nothing here yet.${RST}"; return 0; fi

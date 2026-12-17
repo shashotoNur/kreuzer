@@ -9,6 +9,8 @@
 # User text (search queries, notes) is expanded unquoted in a few places on
 # purpose. With globbing off, a '*' typed by the user can never match files.
 set -f
+# Bracket ranges like [ -~] must mean ASCII, not locale collation order.
+shopt -s globasciiranges
 # Financial data: private to the owner unless the user changes that.
 umask 077
 

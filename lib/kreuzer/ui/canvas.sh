@@ -14,7 +14,7 @@
 canvas_put() { (($1 >= 1 && $1 <= ROWS)) || return 0; BUF+=$'\e['"$1;$2"'H'"$3"; }
 
 # One-line status message, truncated to fit.
-canvas_flash() { MSG="$1${2:0:COLS-4}${RST}"; }
+canvas_flash() { text_clip "$2" $((COLS - 4)); MSG="$1$CLIP${RST}"; }
 
 # Selected-row highlight. ECH (CSI n X) paints the background across the whole
 # width in one go, and the background is re-applied after every colour reset in
