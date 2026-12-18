@@ -18,11 +18,6 @@ EDIT=-1; EBUF=""; EPOS=0; EDIT_CHECK=""; EV=""
 PTITLE=""; PSEL=0; PTOP=0; PICK_ID=""; PICK_LABEL=""
 
 # widget_confirm TEXT -> status 0 only on an explicit y, so a stray key never confirms.
-widget_confirm() {
-  MSG="${C_WARN}${1:0:COLS-14}${RST} ${C_DIM}[y/N]${RST}"; draw
-  input_read_key; MSG=""
-  [[ $KEY == y || $KEY == Y ]]
-}
 
 # ------------------------------------------------------------------ help overlay
 widget_help_overlay() {
@@ -40,7 +35,6 @@ widget_help_overlay() {
   done
   canvas_put $((per + 6)) 5 "${C_DIM}Press any key to close${RST}"
 }
-widget_help() { OVERLAY=widget_help_overlay; draw; input_read_key; OVERLAY=""; }
 
 # ------------------------------------------------------------------ picker
 widget_pick_overlay() {
@@ -150,7 +144,32 @@ widget_alerts_overlay() {
   canvas_put $((r + h - 2)) $((c + 2)) "${C_DIM}Press any key${RST}"
 }
 
+# ------------------------------------------------------------------ waiting loops
+# Redraws and waits for a real answer. Resizes, wheel events and stray mouse
+# clicks are not answers: they repaint and keep waiting, so a popup or a
+# confirmation survives the window changing size.
+widget_wait_key() {
+  draw; input_read_key
+  while input_is_passive; do draw; input_read_key; done
+}
+
+# widget_confirm TEXT -> status 0 only on an explicit y, so a stray key never
+# confirms. The text is re-clipped on every pass because the width may change.
+widget_confirm() {
+  local q=$1
+  while :; do
+    text_clip "$q" $((COLS - 14))
+    MSG="${C_WARN}$CLIP${RST} ${C_DIM}[y/N]${RST}"
+    draw; input_read_key
+    input_is_passive || break
+  done
+  MSG=""
+  [[ $KEY == y || $KEY == Y ]]
+}
+
+widget_help() { OVERLAY=widget_help_overlay; widget_wait_key; OVERLAY=""; }
+
 widget_alerts() {
   ((${#ALERTS[@]})) || return 0
-  OVERLAY=widget_alerts_overlay; draw; input_read_key; OVERLAY=""; ALERTS=()
+  OVERLAY=widget_alerts_overlay; widget_wait_key; OVERLAY=""; ALERTS=()
 }

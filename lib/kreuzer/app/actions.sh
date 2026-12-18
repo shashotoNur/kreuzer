@@ -124,6 +124,8 @@ dispatch() {
     down) draw_move_selection 1; draw ;;
     top) SEL=0; draw_clamp_selection; draw ;;
     bottom) SEL=$((${#ROWS_DATA[@]} - 1)); draw_clamp_selection; draw ;;
+    page_up) draw_move_selection -$((LV / 2 > 0 ? LV / 2 : 1)); draw ;;
+    page_down) draw_move_selection $((LV / 2 > 0 ? LV / 2 : 1)); draw ;;
     select | edit) action_edit ;;
     back) [[ $SCREEN == dashboard ]] || nav_goto_screen dashboard ;;
     next_screen)
@@ -160,13 +162,17 @@ main_loop() {
   refresh
   while ((!QUIT)); do
     input_read_key; MSG=""
-    # Paging and Home/End are fixed keys, not actions: they have no letter
-    # equivalent worth reserving, so they are not rebindable.
+    # Paging, Home/End and the wheel are fixed keys, not actions: they have no
+    # letter equivalent worth reserving, so they are not rebindable. Resizes are
+    # already laid out by input_read_key; only the selection needs clamping.
     case $KEY in
-      RESIZE) RESIZED=0; term_layout; draw_clamp_selection; draw; continue ;;
+      RESIZE) draw_clamp_selection; draw; continue ;;
+      IGNORE) continue ;;
       EOF) break ;;
-      PGUP) draw_move_selection $((-LH)); draw; continue ;;
-      PGDN) draw_move_selection "$LH"; draw; continue ;;
+      WHEELUP) draw_move_selection -3; draw; continue ;;
+      WHEELDOWN) draw_move_selection 3; draw; continue ;;
+      PGUP) draw_move_selection $((-LV)); draw; continue ;;
+      PGDN) draw_move_selection "$LV"; draw; continue ;;
       HOME) dispatch top; continue ;;
       END) dispatch bottom; continue ;;
     esac

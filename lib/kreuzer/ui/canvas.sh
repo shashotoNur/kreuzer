@@ -40,11 +40,39 @@ canvas_box() { # row col height width title
   canvas_put $((r + h - 1)) "$c" "${C_DIM}╰$REP╯${RST}"
 }
 
-
 # ASCII mode: every glyph the interface draws is one cell wide, so replacing
 # it with one ASCII character keeps all columns aligned. Doing it once per
 # frame here means no drawing code needs to know about the fallback.
 canvas_to_ascii() {
   local g
   for g in "${!ASCII_MAP[@]}"; do BUF=${BUF//"$g"/${ASCII_MAP[$g]}}; done
+}
+
+# canvas_strip STRING -> VIS : the text without colour escapes (all escapes in
+# row text are SGR sequences ending in "m").
+canvas_strip() {
+  local s=$1 out=""
+  while [[ $s == *$'\e['* ]]; do
+    out+=${s%%$'\e['*}; s=${s#*$'\e['}; s=${s#*m}
+  done
+  VIS=$out$s
+}
+
+# canvas_fit STRING WIDTH -> FIT : STRING cut to WIDTH cells, escapes kept so
+# colours survive. The common case (it already fits) costs one scan; the
+# character walk only runs for rows that are too wide.
+canvas_fit() {
+  local s=$1 w=$2 out="" used=0 ch esc cp
+  canvas_strip "$s"; text_width "$VIS"
+  if ((TW <= w)); then FIT=$s; return 0; fi
+  while [[ -n $s ]]; do
+    if [[ $s == $'\e['* ]]; then
+      esc=${s%%m*}m; out+=$esc; s=${s#"$esc"}; continue
+    fi
+    ch=${s:0:1}
+    if [[ $ch == [\ -~] ]]; then CW=1; else printf -v cp '%d' "'$ch"; text_char_width "$cp"; fi
+    ((used + CW > w)) && break
+    out+=$ch; used=$((used + CW)); s=${s:1}
+  done
+  FIT=$out$RST
 }

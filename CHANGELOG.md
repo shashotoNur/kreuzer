@@ -4,6 +4,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Added
+- Responsive layout with width breakpoints, tab bar and transaction cards, resize handling in every popup and form, mouse wheel and Ctrl-D/Ctrl-U paging, `mouse` setting.
+
 ## [0.1.1]
 
 ### Added

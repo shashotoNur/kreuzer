@@ -45,3 +45,24 @@ kz_gone() {
   done
   return 1
 }
+
+# kz_wait_gone TEXT : poll until the text is no longer on the screen.
+kz_wait_gone() {
+  local i
+  for ((i = 0; i < 50; i++)); do
+    kz_screen | grep -qF -- "$1" || return 0
+    sleep 0.1
+  done
+  echo "timed out waiting for this to vanish: $1" >&2
+  kz_screen >&2
+  return 1
+}
+
+# kz_seed_rows N : N expenses in the current month, notes n1..nN. Call before kz_start.
+kz_seed_rows() {
+  local i ym; ym=$(date +%Y-%m)
+  mkdir -p "$BATS_TEST_TMPDIR/data"
+  for ((i = 1; i <= $1; i++)); do
+    printf '%s\t%s-0%d\t-\tE\t%d\t2\t1\t-\tn%d\n' $((100 + i)) "$ym" "$i" $((i * 100)) "$i"
+  done >"$BATS_TEST_TMPDIR/data/$ym.tsv"
+}

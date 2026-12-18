@@ -11,12 +11,12 @@
 # characters stand for themselves.
 
 # The order here is the order shown in the help overlay and the config file.
-ACTIONS=(up down top bottom select back next_screen goto_dashboard goto_transactions goto_daily
+ACTIONS=(up down top bottom page_up page_down select back next_screen goto_dashboard goto_transactions goto_daily
   goto_categories goto_wallets goto_budget goto_search goto_trash prev_month next_month prev_day
   next_day add add_income add_expense add_transfer edit delete move_up move_down sort sort_reverse
   search restore purge empty_trash toggle_viz settings help quit)
 
-declare -gA KEYDEF=([up]="k,UP" [down]="j,DOWN" [top]="g" [bottom]="G" [select]="ENTER" [back]="ESC"
+declare -gA KEYDEF=([up]="k,UP" [down]="j,DOWN" [top]="g" [bottom]="G" [page_up]="CTRL_U" [page_down]="CTRL_D" [select]="ENTER" [back]="ESC"
   [next_screen]="TAB" [goto_dashboard]="1" [goto_transactions]="2" [goto_daily]="3"
   [goto_categories]="4" [goto_wallets]="5" [goto_budget]="6" [goto_search]="7" [goto_trash]="8"
   [prev_month]="[" [next_month]="]" [prev_day]="h,LEFT" [next_day]="l,RIGHT" [add]="a"
@@ -24,7 +24,7 @@ declare -gA KEYDEF=([up]="k,UP" [down]="j,DOWN" [top]="g" [bottom]="G" [select]=
   [move_down]="J" [sort]="s" [sort_reverse]="S" [search]="/" [restore]="r" [purge]="D"
   [empty_trash]="E" [toggle_viz]="v" [settings]="C" [help]="?" [quit]="q")
 
-declare -gA ADESC=([up]="move up" [down]="move down" [top]="first item" [bottom]="last item"
+declare -gA ADESC=([up]="move up" [down]="move down" [top]="first item" [bottom]="last item" [page_up]="half page up" [page_down]="half page down"
   [select]="open / details" [back]="to dashboard" [next_screen]="next screen"
   [goto_dashboard]="Dashboard" [goto_transactions]="Transactions" [goto_daily]="Daily"
   [goto_categories]="Categories" [goto_wallets]="Wallets" [goto_budget]="Budget"

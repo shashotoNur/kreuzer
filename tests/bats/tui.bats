@@ -53,18 +53,6 @@ teardown() { kz_tmux kill-server 2>/dev/null || true; }
   grep -q $'\tE\t1250\t2\t1\t' "$KZ_DATA"/*.tsv
 }
 
-@test "a resize is handled while the app is idle" {
-  skip "rewritten in stage 6 together with the responsive layout"
-  # Written for the current 70x20 minimum. Stage 6 replaces it with
-  # breakpoint tests.
-  kz_start 100 30
-  kz_wait "Overview"
-  kz_tmux resize-window -t kz -x 60 -y 20
-  kz_wait "Terminal too small"
-  kz_tmux resize-window -t kz -x 100 -y 30
-  kz_wait "Overview"
-}
-
 @test "ascii=on draws only ASCII characters" {
   kz_start 100 30 "ascii=on"
   kz_wait "Overview"
@@ -84,4 +72,45 @@ teardown() { kz_tmux kill-server 2>/dev/null || true; }
   kz_wait "Overview"
   out=$(kz_tmux capture-pane -p -e -t kz)
   [[ $out == *"38;2;"* ]]
+}
+
+@test "the layout follows the window width, live" {
+  kz_start 130 30
+  kz_wait "Overview"; kz_wait "│"; kz_wait "no data"
+  kz_tmux resize-window -t kz -x 100 -y 30
+  kz_wait_gone "no data"                 # charts leave below 120 columns
+  kz_wait "1 Dashboard"
+  kz_tmux resize-window -t kz -x 60 -y 24
+  kz_wait_gone "│"                       # the tab bar replaces the sidebar
+  kz_wait "1 Dashboard"
+  kz_tmux resize-window -t kz -x 130 -y 30
+  kz_wait "no data"
+}
+
+@test "a window below the floor shows a message and recovers" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_tmux resize-window -t kz -x 19 -y 10
+  kz_wait "Too small"
+  kz_tmux resize-window -t kz -x 100 -y 30
+  kz_wait "Overview"
+}
+
+@test "narrow terminals show transactions as cards" {
+  kz_seed_rows 3
+  kz_start 44 24
+  kz_wait "Overview"
+  kz_keys 2
+  kz_wait "Food · Cash · n1"
+}
+
+@test "the mouse wheel and Ctrl-D move the selection" {
+  kz_seed_rows 6
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys 2; kz_wait "1/6"
+  kz_keys -l $'\e[<65;5;5M'
+  kz_wait "4/6"
+  kz_keys -l $'\e[<64;5;5M'
+  kz_wait "1/6"
 }
