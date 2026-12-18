@@ -4,7 +4,7 @@
 # Smoke test for the data layer behind the forms: pickers, alerts, quotas and the
 # trash round trip, against a throwaway directory. Needs no terminal.
 
-export NO_COLOR=1
+export NO_COLOR=1 LC_ALL=C.UTF-8
 root=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)
 KREUZER_LIBDIR=$root/lib/kreuzer
 # Sourcing main.sh loads every module (and exits if one is missing); main is not called.

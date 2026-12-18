@@ -15,7 +15,7 @@ shopt -s globasciiranges
 umask 077
 
 APP="kreuzer"
-VERSION="0.1.0"
+VERSION="0.1.1"
 
 if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
   echo "$APP needs bash 4.4 or newer" >&2; exit 1
@@ -72,7 +72,7 @@ main() {
   esac
   deps_check
   [[ -f $CONF_FILE ]] || cli_first_run
-  config_apply; keys_build
+  config_apply; theme_apply; keys_build
   case $cmd in
     export) store_set_paths; cli_export "${2:-$(date +%Y-%m)}"; return $? ;;
     backup) store_set_paths; cli_backup; return $? ;;

@@ -4,7 +4,7 @@
 # Smoke test for the data writers behind the forms, against a throwaway
 # directory. Needs no terminal.
 
-export NO_COLOR=1
+export NO_COLOR=1 LC_ALL=C.UTF-8
 root=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)
 KREUZER_LIBDIR=$root/lib/kreuzer
 # shellcheck source=/dev/null

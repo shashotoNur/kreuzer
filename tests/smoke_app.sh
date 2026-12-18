@@ -5,7 +5,7 @@
 # export, backup and first-run setup against a throwaway directory.
 
 set -f
-export NO_COLOR=1
+export NO_COLOR=1 LC_ALL=C.UTF-8
 
 APP=kreuzer; VERSION=0.0.0-test
 root=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)

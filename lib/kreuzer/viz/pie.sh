@@ -12,10 +12,6 @@
 # Pipeline: agg (group by name) -> pie_slices (colours, "Other" bucket) ->
 # pie_render (one awk call) -> pie_panel (title, pie and legend).
 
-RINGC="122;128;146"    # empty-month ring
-OTHERC="112;118;134"   # the "Other (n)" slice
-# Glyphs used instead of colours under NO_COLOR, one per slice.
-GLY=("█" "▓" "▒" "░" "#" "%" "+" "=" "~" "*" ":" "-")
 USED=0; LEG_HL=""; PTOT=0; SWT=""
 PIE=(); PSL=(); LEG=(); AGG=()
 declare -gA AGC=() PIEC=()
@@ -65,7 +61,7 @@ pie_slices() {
 }
 
 # pie_swatch RGB GLYPH -> SWT : legend marker, a colour block or doubled glyph.
-pie_swatch() { if ((NOCOL)); then SWT="$2$2"; else SWT=$'\e[38;2;'"$1"'m██'"$RST"; fi; }
+pie_swatch() { if ((PIE_GLYPHS)); then SWT="$2$2"; else SWT=$'\e[38;'"$1"'m██'"$RST"; fi; }
 
 # pie_render WIDTH HEIGHT -> PIE (one string per terminal row), from PSL.
 # Each cell holds two vertical "pixels" (an upper-half block with foreground =
@@ -77,10 +73,10 @@ pie_swatch() { if ((NOCOL)); then SWT="$2$2"; else SWT=$'\e[38;2;'"$1"'m██'"
 # cost thousands of arithmetic evaluations per frame. Results are cached.
 pie_render() {
   local w=$1 h=$2 key out
-  key="$w|$h|$ASP100|$NOCOL|${PSL[*]}"
+  key="$w|$h|$ASP100|$PIE_GLYPHS|${PSL[*]}"
   if [[ -z ${PIEC["$key"]+x} ]]; then
     out=$(printf '%s\n' "${PSL[@]}" | awk -F'\t' -v W="$w" -v H="$h" -v asp="$ASP100" \
-      -v nc="$NOCOL" -v gl="${GLY[*]}" -v ringc="$RINGC" '
+      -v nc="$PIE_GLYPHS" -v gl="${GLY[*]}" -v ringc="$RINGC" '
       function rc(x) { return (x == -1) ? ringc : col[x] }
       NF >= 2 { n++; col[n] = $1; v[n] = $2 + 0; tot += $2 }
       END {
@@ -112,9 +108,9 @@ pie_render() {
               line = line ch
             } else {
               if (A == "" && B == "") { sg = "\033[0m"; ch = " " }
-              else if (B == "") { sg = "\033[0;38;2;" rc(A) "m"; ch = "▀" }
-              else if (A == "") { sg = "\033[0;38;2;" rc(B) "m"; ch = "▄" }
-              else { sg = "\033[0;38;2;" rc(A) ";48;2;" rc(B) "m"; ch = "▀" }
+              else if (B == "") { sg = "\033[0;38;" rc(A) "m"; ch = "▀" }
+              else if (A == "") { sg = "\033[0;38;" rc(B) "m"; ch = "▄" }
+              else { sg = "\033[0;38;" rc(A) ";48;" rc(B) "m"; ch = "▀" }
               if (sg != last) { line = line sg; last = sg }
               line = line ch
             }

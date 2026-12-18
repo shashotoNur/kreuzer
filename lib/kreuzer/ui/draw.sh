@@ -165,6 +165,7 @@ draw() {
   draw_msgline; draw_footer
   [[ -n $OVERLAY ]] && "$OVERLAY"
   BUF+=$'\e[?2026l'
+  ((ASCII)) && canvas_to_ascii
   printf '%s' "$BUF"
 }
 

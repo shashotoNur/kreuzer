@@ -39,3 +39,12 @@ canvas_box() { # row col height width title
   text_repeat "─" $((w - 2))
   canvas_put $((r + h - 1)) "$c" "${C_DIM}╰$REP╯${RST}"
 }
+
+
+# ASCII mode: every glyph the interface draws is one cell wide, so replacing
+# it with one ASCII character keeps all columns aligned. Doing it once per
+# frame here means no drawing code needs to know about the fallback.
+canvas_to_ascii() {
+  local g
+  for g in "${!ASCII_MAP[@]}"; do BUF=${BUF//"$g"/${ASCII_MAP[$g]}}; done
+}

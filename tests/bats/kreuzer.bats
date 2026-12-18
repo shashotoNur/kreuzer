@@ -15,7 +15,13 @@ setup() {
   printf '[general]\ndata_dir=%s\ncurrency=$\n' "$BATS_TEST_TMPDIR/data" >"$CONF"
 }
 
-smoke() { run bash "$ROOT/tests/smoke_$1.sh"; [ "$status" -eq 0 ]; [[ $output == *"all passed"* ]]; }
+# smoke() { run bash "$ROOT/tests/smoke_$1.sh"; [ "$status" -eq 0 ]; [[ $output == *"all passed"* ]]; }
+smoke() {
+  run bash "$ROOT/tests/smoke_$1.sh"
+  if [ "$status" -ne 0 ]; then printf '%s\n' "$output" | sed 's/^/# /' >&3; fi
+  [ "$status" -eq 0 ]
+  [[ $output == *"all passed"* ]]
+}
 
 @test "smoke: viz" { smoke viz; }
 @test "smoke: screens" { smoke screens; }

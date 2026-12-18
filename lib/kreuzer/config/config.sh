@@ -11,9 +11,9 @@ CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/$APP"
 CONF_FILE="$CONF_DIR/$APP.conf"
 
 declare -gA CFG=([data_dir]="$HOME/Documents/$APP" [currency]="" [currency_pos]="prefix"
-  [thousands]="," [decimal]="." [pie_aspect]="2.0" [auto_purge_days]="0")
+  [thousands]="," [decimal]="." [pie_aspect]="2.0" [auto_purge_days]="0" [ascii]="auto" [colors]="auto")
 # Associative arrays are unordered; this list keeps the written file stable.
-CFG_ORDER=(data_dir currency currency_pos thousands decimal pie_aspect auto_purge_days)
+CFG_ORDER=(data_dir currency currency_pos thousands decimal pie_aspect auto_purge_days ascii colors)
 
 # Unknown keys are fatal instead of ignored, so a typo in the file is
 # reported at startup and not silently dropped.

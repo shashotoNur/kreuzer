@@ -5,7 +5,7 @@
 # throwaway data directory. Needs no terminal.
 
 set -f
-export NO_COLOR=1
+export NO_COLOR=1 LC_ALL=C.UTF-8
 
 APP=kreuzer
 root=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)

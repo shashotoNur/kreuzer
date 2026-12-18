@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Ubuntu's default awk is mawk. kreuzer needs GNU awk, so install it and
       # print the version to make a wrong default visible in the log.

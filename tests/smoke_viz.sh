@@ -6,7 +6,7 @@
 
 set -f
 # Glyph mode makes the pie output comparable as plain text.
-export NO_COLOR=1
+export NO_COLOR=1 LC_ALL=C.UTF-8
 
 APP=kreuzer
 root=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)
@@ -19,7 +19,7 @@ for m in core/log core/text core/list core/money core/dates config/config config
   source "$lib/$m.sh" || exit 1
 done
 
-CFG[currency]='$'; config_apply
+CFG[currency]='$'; CFG[colors]=truecolor; config_apply; theme_apply
 
 fail=0
 check() { # name got want
@@ -40,7 +40,7 @@ check "pie_aggregate income" "${AGG[0]}" $'Salary\t9000'
 
 pie_aggregate tx E TX; pie_slices
 check "slice total" "$PTOT" 1500
-check "legend entry" "${LEG[0]}" $'Food\t1000\t240;160;160\t█'
+check "legend entry" "${LEG[0]}" $'Food\t1000\t2;240;160;160\t█'
 
 # 50/30/20 split: slice 1 fills the right half from 12 o'clock clockwise, so
 # the top row must contain the first glyph (right) and the third (left).

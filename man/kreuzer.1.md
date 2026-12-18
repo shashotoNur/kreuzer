@@ -59,7 +59,13 @@ Without a command it starts the interactive interface. Press **?** inside it for
 
 # CONFIGURATION
 
-The `[general]` section accepts `data_dir`, `currency`, `currency_pos` (`prefix` or `suffix`), `thousands`, `decimal`, `pie_aspect` (terminal cell height divided by width, usually 2.0) and `auto_purge_days` (0 disables). The `[keys]` section maps each action to one or more comma-separated keys. Two actions bound to the same key are rejected at startup.
+The `[general]` section accepts `data_dir`, `currency`, `currency_pos` (`prefix` or `suffix`), `thousands`, `decimal`, `pie_aspect` (terminal cell height divided by width, usually 2.0), `auto_purge_days` (0 disables), `ascii` and `colors`. The `[keys]` section maps each action to one or more comma-separated keys. Two actions bound to the same key are rejected at startup.
+
+**ascii**
+:   `auto` (default), `on` or `off`. In `auto` mode the interface falls back to plain ASCII characters when the locale is not UTF-8 or `TERM` is `linux`.
+
+**colors**
+:   `auto` (default), `truecolor` or `256`. In `auto` mode truecolor is used only when `COLORTERM` is `truecolor` or `24bit`, otherwise the 256-colour palette. `NO_COLOR` overrides both.
 
 # EXIT STATUS
 
@@ -67,7 +73,7 @@ The `[general]` section accepts `data_dir`, `currency`, `currency_pos` (`prefix`
 
 # REQUIREMENTS
 
-bash 4.4 or newer, GNU awk, coreutils, util-linux, findutils, grep and tar. A UTF-8 terminal with truecolor support, at least 70 columns by 20 rows.
+bash 4.4 or newer, GNU awk, coreutils, util-linux, findutils, grep and tar. A terminal of at least 70 columns by 20 rows. UTF-8 and truecolor are recommended, and the interface falls back to ASCII and 256 colours when they are missing.
 
 # SEE ALSO
 
