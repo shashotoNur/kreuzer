@@ -26,15 +26,23 @@ screen_budget_load() {
 }
 
 screen_budget_row() {
-  local m bud ex inc mp b1 e1 d=""
+  local m bud ex inc mp b1 e1 d="" bt="-"
   IFS=$'\t' read -r m bud ex inc <<<"$1"
-  text_pad "$m" 9; mp=$PAD
-  if ((bud > 0)); then money_format "$bud"; text_rpad "$M" 14; else text_rpad "-" 14; fi; b1=$RP
-  money_format "$ex"; text_rpad "$M" 14; e1=$RP
   if ((bud > 0)); then
+    money_format "$bud"; bt=$M
     if ((ex <= bud)); then money_format $((bud - ex)); d="${C_OK}unused $M${RST}"
     else money_format $((ex - bud)); d="${C_BAD}over $M${RST}"; fi
   fi
+  money_format "$ex"
+  RR2=""
+  if ((RH == 2)); then
+    text_pad "$m" $((LW - 14)); mp=$PAD; text_rpad "$M" 13; e1=$RP
+    RR="${C_TXT}$mp${RST} ${C_TXT}$e1${RST}"
+    RR2="${C_DIM}  budget $bt${RST}  $d"
+    return 0
+  fi
+  text_pad "$m" 9; mp=$PAD
+  text_rpad "$bt" 14; b1=$RP; text_rpad "$M" 14; e1=$RP
   RR="${C_TXT}$mp${RST}${C_DIM}$b1${RST}${C_TXT}$e1${RST}  $d"
 }
 

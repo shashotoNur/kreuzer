@@ -24,19 +24,6 @@ screen_categories_load() {
   fi
 }
 
-screen_categories_row() {
-  local id kd nm sp q mk col np s1 q1 bw st=""
-  IFS=$'\t' read -r id kd nm sp q <<<"$1"
-  if [[ $kd == I ]]; then mk="+"; col=$C_INC; else mk="-"; col=$C_EXP; fi
-  text_pad "$nm" 18; np=$PAD
-  money_format "$sp"; text_rpad "$M" 13; s1=$RP
-  if [[ $kd == E ]] && ((q > 0)); then
-    money_format "$q"; text_rpad "$M" 13; q1=$RP
-    bw=$((LW - 48)); ((bw > 20)) && bw=20
-    if ((bw >= 4)); then viz_bar "$sp" "$q" "$bw"; st=$BAR; fi
-  else text_rpad "-" 13; q1=$RP; fi
-  RR="${col}${mk}${RST} ${C_TXT}$np${RST}${col}$s1${RST} ${C_DIM}$q1${RST} $st"
-}
 
 screen_categories_title() {
   local dir="↑"; ((CATREV)) && dir="↓"
@@ -69,4 +56,31 @@ screen_categories_viz() {
   else
     money_format "$sp"; viz_line "$r" "${C_TXT}$nm${RST} ${C_DIM}this month${RST} ${C_INC}+$M${RST}"
   fi
+}
+
+
+screen_categories_row() {
+  local id kd nm sp q mk col np s1 q1 bw st="" l2
+  IFS=$'\t' read -r id kd nm sp q <<<"$1"
+  if [[ $kd == I ]]; then mk="+"; col=$C_INC; else mk="-"; col=$C_EXP; fi
+  money_format "$sp"; text_rpad "$M" 13; s1=$RP
+  RR2=""
+  if ((RH == 2)); then
+    text_pad "$nm" $((LW - 16)); np=$PAD
+    RR="${col}${mk}${RST} ${C_TXT}$np${RST}${col}$s1${RST}"
+    if [[ $kd == E ]] && ((q > 0)); then
+      money_format "$q"; l2="  quota $M "
+      bw=$((LW - ${#l2} - 1)); ((bw > 20)) && bw=20
+      if ((bw >= 4)); then viz_bar "$sp" "$q" "$bw"; st=$BAR; fi
+      RR2="${C_DIM}$l2${RST}$st"
+    else RR2="${C_DIM}  no quota${RST}"; fi
+    return 0
+  fi
+  text_pad "$nm" 18; np=$PAD
+  if [[ $kd == E ]] && ((q > 0)); then
+    money_format "$q"; text_rpad "$M" 13; q1=$RP
+    bw=$((LW - 48)); ((bw > 20)) && bw=20
+    if ((bw >= 4)); then viz_bar "$sp" "$q" "$bw"; st=$BAR; fi
+  else text_rpad "-" 13; q1=$RP; fi
+  RR="${col}${mk}${RST} ${C_TXT}$np${RST}${col}$s1${RST} ${C_DIM}$q1${RST} $st"
 }

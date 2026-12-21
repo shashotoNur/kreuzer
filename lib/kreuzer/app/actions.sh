@@ -157,18 +157,44 @@ dispatch() {
   esac
 }
 
+
+# nav_viz_scroll KEY_OR_ACTION : scroll the full-screen chart view. Status 0 when
+# the key was a scrolling key. The offset is clamped by draw_viz_scrolled.
+nav_viz_scroll() {
+  local half=$((BH / 2)); ((half < 1)) && half=1
+  case $1 in
+    WHEELUP) VSCROLL=$((VSCROLL - 3)) ;;
+    WHEELDOWN) VSCROLL=$((VSCROLL + 3)) ;;
+    PGUP) VSCROLL=$((VSCROLL - BH)) ;;
+    PGDN) VSCROLL=$((VSCROLL + BH)) ;;
+    HOME | top) VSCROLL=0 ;;
+    END | bottom) VSCROLL=$((VH - BH)) ;;
+    up) VSCROLL=$((VSCROLL - 1)) ;;
+    down) VSCROLL=$((VSCROLL + 1)) ;;
+    page_up) VSCROLL=$((VSCROLL - half)) ;;
+    page_down) VSCROLL=$((VSCROLL + half)) ;;
+    *) return 1 ;;
+  esac
+  draw
+  return 0
+}
+
 main_loop() {
   local act
   refresh
   while ((!QUIT)); do
     input_read_key; MSG=""
-    # Paging, Home/End and the wheel are fixed keys, not actions: they have no
-    # letter equivalent worth reserving, so they are not rebindable. Resizes are
-    # already laid out by input_read_key; only the selection needs clamping.
     case $KEY in
       RESIZE) draw_clamp_selection; draw; continue ;;
       IGNORE) continue ;;
       EOF) break ;;
+    esac
+    # With the charts shown full-screen there is no list to move in, so the
+    # movement keys scroll the charts instead.
+    if ((VIZFULL)) && nav_viz_scroll "$KEY"; then continue; fi
+    # Paging, Home/End and the wheel are fixed keys, not actions: they have no
+    # letter equivalent worth reserving, so they are not rebindable.
+    case $KEY in
       WHEELUP) draw_move_selection -3; draw; continue ;;
       WHEELDOWN) draw_move_selection 3; draw; continue ;;
       PGUP) draw_move_selection $((-LV)); draw; continue ;;
@@ -177,6 +203,9 @@ main_loop() {
       END) dispatch bottom; continue ;;
     esac
     act=${KEYMAP[$KEY]:-}
-    if [[ -n $act ]]; then dispatch "$act"; else draw; fi
+    if [[ -n $act ]]; then
+      if ((VIZFULL)) && nav_viz_scroll "$act"; then continue; fi
+      dispatch "$act"
+    else draw; fi
   done
 }

@@ -15,7 +15,7 @@ shopt -s globasciiranges
 umask 077
 
 APP="kreuzer"
-VERSION="0.1.1"
+VERSION="0.2.0"
 
 if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
   echo "$APP needs bash 4.4 or newer" >&2; exit 1

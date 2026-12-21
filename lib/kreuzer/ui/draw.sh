@@ -86,8 +86,27 @@ draw_tabs() {
   done
 }
 
+
+# draw_markers COL UPROW DOWNROW HAS_ABOVE HAS_BELOW : scroll hints at the edge.
+draw_markers() {
+  ((${4})) && canvas_put "$2" "$1" "${C_ACC}▲${RST}"
+  ((${5})) && canvas_put "$3" "$1" "${C_ACC}▼${RST}"
+  return 0
+}
+
+# Full-screen charts (narrow terminals): VH is a virtual height, so the charts
+# are laid out at a usable size and scrolled through the window.
+draw_viz_scrolled() {
+  local max=$((VH - BH))
+  ((max < 0)) && max=0
+  ((VSCROLL > max)) && VSCROLL=$max
+  ((VSCROLL < 0)) && VSCROLL=0
+  CVIEW=1; draw_viz; CVIEW=0
+  draw_markers $((COLS - 1)) "$BY0" "$BY1" $((VSCROLL > 0)) $((VSCROLL < max))
+}
+
 # Only the visible slice of ROWS_DATA is formatted, so large months stay fast.
-# Every row goes through canvas_fit: a row wider than the list is clipped by
+# Every row goes through canvas_fit, so a row wider than the list is clipped by
 # cells instead of running into the chart pane or off the screen.
 draw_list() {
   local n=${#ROWS_DATA[@]} i r=$((BY0 + 2)) pos=""
@@ -111,15 +130,28 @@ draw_list() {
     fi
     r=$((r + RH))
   done
+  draw_markers $((LX + LW - 1)) $((BY0 + 1)) "$BY1" $((TOPROW > 0)) $((TOPROW + LV < n))
 }
 
+# The form is laid out on a logical page: title, fields, [ Save ], the hint of
+# the current field, then the preview lines. The page scrolls so the cursor row
+# is always visible, and on [ Save ] it shows as much of the tail as fits, since
+# the preview (balance, quota and budget effects) sits below.
 draw_form() {
-  local n=${#FL[@]} i r=$BY0 lab val vw=$((LW - 16)) t line
+  local n=${#FL[@]} i r=$BY0 lab val vw=$((LW - 16)) t line cur tail want
   ((vw < 1)) && vw=1
-  # The preview (charts, projected balances) is rebuilt only after a value change.
+  # The preview is rebuilt only after a value change.
   if ((FDIRTY)); then FDIRTY=0; PVL=(); [[ -n $FPREVFN ]] && "$FPREVFN"; fi
+  cur=$((BY0 + 2 + FCUR)); tail=$((BY0 + 5 + n + ${#PVL[@]}))
+  VSCROLL=0
+  ((cur > BY1)) && VSCROLL=$((cur - BY1))
+  if ((FCUR == n)); then
+    want=$((tail - BY1)); ((want > cur - BY0)) && want=$((cur - BY0))
+    ((want > VSCROLL)) && VSCROLL=$want
+  fi
+  CVIEW=1
   text_clip "$FTITLE" "$LW"; canvas_put "$r" "$LX" "${BOLD}${C_ACC}$CLIP${RST}"; r=$((r + 2))
-  for ((i = 0; i < n && r <= BY1; i++)); do
+  for ((i = 0; i < n; i++)); do
     text_pad "${FL[i]}" 13; lab=$PAD; t=${FA[i]%%:*}
     if ((i == EDIT)); then widget_edit_view "$vw"; val=$EV
     else
@@ -132,19 +164,18 @@ draw_form() {
     if ((i == FCUR)); then canvas_highlight "$r" "$LX" "$LW" "$line"; else canvas_put "$r" "$LX" "$line"; fi
     r=$((r + 1))
   done
-  if ((r <= BY1)); then
-    line="${C_ACC}[ Save ]${RST}"
-    if ((FCUR == n)); then canvas_highlight "$r" "$LX" "$LW" "$line"; else canvas_put "$r" "$LX" "$line"; fi
-  fi
+  line="${C_ACC}[ Save ]${RST}"
+  if ((FCUR == n)); then canvas_highlight "$r" "$LX" "$LW" "$line"; else canvas_put "$r" "$LX" "$line"; fi
   r=$((r + 2))
-  if ((FCUR < n && r <= BY1)) && [[ -n ${FH[FCUR]} ]]; then
+  if ((FCUR < n)) && [[ -n ${FH[FCUR]} ]]; then
     text_clip "${FH[FCUR]}" "$LW"; canvas_put "$r" "$LX" "${C_DIM}$CLIP${RST}"
   fi
   r=$((r + 2))
   for line in "${PVL[@]}"; do
-    if ((r <= BY1)); then canvas_fit "$line" "$LW"; canvas_put "$r" "$LX" "$FIT"; fi
-    r=$((r + 1))
+    canvas_fit "$line" "$LW"; canvas_put "$r" "$LX" "$FIT"; r=$((r + 1))
   done
+  CVIEW=0
+  draw_markers $((LX + LW - 1)) "$BY0" "$BY1" $((VSCROLL > 0)) $((tail > BY1 + VSCROLL))
 }
 
 # While a form is open and names a chart function, that one is drawn instead of
@@ -207,7 +238,7 @@ draw() {
   fi
   draw_header
   if ((TABS)); then draw_tabs; else draw_sidebar; fi
-  if ((VIZFULL)); then draw_viz
+  if ((VIZFULL)); then draw_viz_scrolled
   else
     if [[ $MODE == form ]]; then draw_form; else draw_list; fi
     if ((VIZON)); then

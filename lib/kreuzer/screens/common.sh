@@ -15,7 +15,7 @@
 # Screens are looked up by name at call time, so a new screen is one new file
 # plus an entry in SCREENS (ui/state.sh).
 
-screen_title() { CH=""; "screen_${SCREEN}_title"; }
+screen_title() { CH=""; "screen_${SCREEN}_title"; ((RH == 2)) && CH=""; return 0; }
 
 # Heading and column header of every list that shows transactions. Columns that
 # do not fit are dropped, so the header must follow the same flags as the rows.

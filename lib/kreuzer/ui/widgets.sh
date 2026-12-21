@@ -19,23 +19,6 @@ PTITLE=""; PSEL=0; PTOP=0; PICK_ID=""; PICK_LABEL=""
 
 # widget_confirm TEXT -> status 0 only on an explicit y, so a stray key never confirms.
 
-# ------------------------------------------------------------------ help overlay
-widget_help_overlay() {
-  local cols=3 n=${#ACTIONS[@]} per i a col row colw ks k s
-  local -a ka
-  ((COLS < 90)) && cols=2
-  per=$(((n + cols - 1) / cols)); colw=$(((COLS - 6) / cols))
-  canvas_box 3 3 $((per + 4)) $((COLS - 4)) "Keys - edit $CONF_FILE or run: $APP --dump-keys"
-  for ((i = 0; i < n; i++)); do
-    a=${ACTIONS[i]}; col=$((i / per)); row=$((i % per))
-    IFS=, read -ra ka <<<"${KEYDEF[$a]}"; s=""
-    for k in "${ka[@]}"; do input_key_label "$k"; s+="${s:+/}$KN"; done
-    text_pad "$s" 11; ks=$PAD
-    canvas_put $((5 + row)) $((5 + col * colw)) "${C_ACC}$ks${RST}${C_TXT}${ADESC[$a]:0:colw-13}${RST}"
-  done
-  canvas_put $((per + 6)) 5 "${C_DIM}Press any key to close${RST}"
-}
-
 # ------------------------------------------------------------------ picker
 widget_pick_overlay() {
   local n=${#PICK[@]} i w=0 h vis r c lab line
@@ -129,18 +112,71 @@ widget_prompt() {
   PROMPT=""; return $rc
 }
 
-# ------------------------------------------------------------------ alerts popup
-# ALERTS entries start with "W:" (warning) or "G:" (good news).
-widget_alerts_overlay() {
-  local n=${#ALERTS[@]} w=34 a i h r c col
-  for a in "${ALERTS[@]}"; do ((${#a} + 2 > w)) && w=$((${#a} + 2)); done
-  ((w > COLS - 6)) && w=$((COLS - 6))
-  h=$((n + 5)); r=$(((ROWS - h) / 2 + 1)); c=$(((COLS - w) / 2 + 1))
-  canvas_box "$r" "$c" "$h" "$w" "Heads up"
+
+# ------------------------------------------------------------------ scrolling popups
+HELPOFF=0
+
+# The key list in up to three columns. When it does not fit the height it
+# scrolls by whole rows, with markers; HELPOFF is clamped on every paint, so a
+# resize or a long run of Down presses cannot leave it out of range.
+widget_help_overlay() {
+  local cols=3 n=${#ACTIONS[@]} per vis i a col row colw ks k s w h dw
+  local -a ka
+  ((COLS < 90)) && cols=2
+  ((COLS < 60)) && cols=1
+  per=$(((n + cols - 1) / cols))
+  vis=$((ROWS - 8)); ((vis < 1)) && vis=1; ((vis > per)) && vis=$per
+  ((HELPOFF > per - vis)) && HELPOFF=$((per - vis))
+  ((HELPOFF < 0)) && HELPOFF=0
+  w=$((COLS - 4)); h=$((vis + 4)); colw=$(((w - 4) / cols))
+  canvas_box 3 3 "$h" "$w" "Keys - config: $CONF_FILE"
+  dw=$((colw - 13)); ((dw < 0)) && dw=0
   for ((i = 0; i < n; i++)); do
+    a=${ACTIONS[i]}; col=$((i / per)); row=$((i % per))
+    ((row < HELPOFF || row >= HELPOFF + vis)) && continue
+    IFS=, read -ra ka <<<"${KEYDEF[$a]}"; s=""
+    for k in "${ka[@]}"; do input_key_label "$k"; s+="${s:+/}$KN"; done
+    text_pad "$s" 11; ks=$PAD
+    canvas_put $((5 + row - HELPOFF)) $((5 + col * colw)) "${C_ACC}$ks${RST}${C_TXT}${ADESC[$a]:0:dw}${RST}"
+  done
+  draw_markers $((w + 1)) 5 $((4 + vis)) $((HELPOFF > 0)) $((HELPOFF < per - vis))
+  text_clip "Up/Down scroll, any other key closes" $((w - 4))
+  canvas_put $((5 + vis)) 5 "${C_DIM}$CLIP${RST}"
+}
+
+# Scrolling keys stay inside the help; resizes and stray mouse events repaint.
+widget_help() {
+  HELPOFF=0; OVERLAY=widget_help_overlay
+  while :; do
+    draw; input_read_key
+    case $KEY in
+      UP | k | WHEELUP) HELPOFF=$((HELPOFF - 1)) ;;
+      DOWN | j | WHEELDOWN) HELPOFF=$((HELPOFF + 1)) ;;
+      PGUP) HELPOFF=$((HELPOFF - 5)) ;;
+      PGDN) HELPOFF=$((HELPOFF + 5)) ;;
+      RESIZE | IGNORE) ;;
+      *) break ;;
+    esac
+  done
+  OVERLAY=""
+}
+
+# ALERTS entries start with "W:" (warning) or "G:" (good news). More lines than
+# the window holds are cut with a "+N more" line, so the popup never overflows.
+widget_alerts_overlay() {
+  local n=${#ALERTS[@]} cap show w=34 a i h r c col extra=0
+  cap=$((ROWS - 8)); ((cap < 1)) && cap=1
+  show=$n
+  if ((n > cap)); then show=$((cap - 1)); ((show < 1)) && show=1; extra=$((n - show)); fi
+  for a in "${ALERTS[@]}"; do ((${#a} + 2 > w)) && w=$((${#a} + 2)); done
+  ((w > COLS - 4)) && w=$((COLS - 4))
+  h=$((show + (extra > 0 ? 1 : 0) + 5)); r=$(((ROWS - h) / 2 + 1)); c=$(((COLS - w) / 2 + 1))
+  canvas_box "$r" "$c" "$h" "$w" "Heads up"
+  for ((i = 0; i < show; i++)); do
     a=${ALERTS[i]}; col=$C_WARN; [[ ${a:0:1} == G ]] && col=$C_OK
     text_pad "${a:2}" $((w - 4)); canvas_put $((r + 2 + i)) $((c + 2)) "$col$PAD${RST}"
   done
+  ((extra)) && canvas_put $((r + 2 + show)) $((c + 2)) "${C_DIM}+$extra more${RST}"
   canvas_put $((r + h - 2)) $((c + 2)) "${C_DIM}Press any key${RST}"
 }
 
@@ -167,7 +203,6 @@ widget_confirm() {
   [[ $KEY == y || $KEY == Y ]]
 }
 
-widget_help() { OVERLAY=widget_help_overlay; widget_wait_key; OVERLAY=""; }
 
 widget_alerts() {
   ((${#ALERTS[@]})) || return 0

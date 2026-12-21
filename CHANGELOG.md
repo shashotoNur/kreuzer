@@ -4,8 +4,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.2.0]
+
 ### Added
-- Responsive layout with width breakpoints, tab bar and transaction cards, resize handling in every popup and form, mouse wheel and Ctrl-D/Ctrl-U paging, `mouse` setting.
+- Responsive layout with width breakpoints, a tab bar, and two-line cards on narrow terminals.
+- Vertical scrolling for forms, the full-screen chart view, the help and the alerts popup, with scroll markers.
+- Resize handling in every popup, prompt and form, with a one-second size check as a fallback for lost `SIGWINCH`.
+- Mouse wheel scrolling (`mouse` setting) and `Ctrl-D`/`Ctrl-U` half-page keys.
+
+### Changed
+- The minimum terminal size is now 20 columns by 8 rows.
 
 ## [0.1.1]
 

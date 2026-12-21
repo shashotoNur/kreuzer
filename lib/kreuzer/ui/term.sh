@@ -76,15 +76,16 @@ term_layout() {
 # only on wide terminals.
 term_panes() {
   VIZON=0; VIZFULL=0; LW=$LWN
+  VH=$BH
   if ((WIDE && SHOWVIZ == 0)); then
     VIZON=1; LW=$LWW; VW=$VWD; VX=$((COLS - VWD + 1))
   elif ((!WIDE && SHOWVIZ == 1)) && [[ $MODE == list ]]; then
-    VIZFULL=1; VX=$LX; VW=$((COLS - LX))
+    VIZFULL=1; VX=$LX; VW=$((COLS - LX)); VH=$((BH > 36 ? BH : 36))
   fi
   TXWAL=0; ((LW >= 72)) && TXWAL=1
   TXTIME=0; ((LW >= 52)) && TXTIME=1
-  # Cards (two lines per item) only for transaction lists; other screens clip.
+  # Cards (two lines per item) on narrow terminals; the dashboard is free text and clips.
   RH=1
-  if ((CARDS)); then case $SCREEN in transactions | daily | search) RH=2 ;; esac; fi
+  if ((CARDS)); then case $SCREEN in transactions | daily | search | categories | wallets | budget | trash) RH=2 ;; esac; fi
   LV=$((LH / RH)); ((LV < 1)) && LV=1
 }

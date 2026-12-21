@@ -22,18 +22,6 @@ screen_wallets_load() {
   fi
 }
 
-screen_wallets_row() {
-  local id nm b lo up bc np b1 l1 u1
-  IFS=$'\t' read -r id nm b lo up <<<"$1"
-  text_pad "$nm" 18; np=$PAD
-  money_format "$b"; text_rpad "$M" 14; b1=$RP
-  bc=$C_TXT
-  [[ $lo != - ]] && ((b <= lo)) && bc=$C_BAD
-  [[ $up != - ]] && ((b >= up)) && bc=$C_OK
-  if [[ $lo == - ]]; then l1="-"; else money_format "$lo"; l1=$M; fi; text_rpad "$l1" 12; l1=$RP
-  if [[ $up == - ]]; then u1="-"; else money_format "$up"; u1=$M; fi; text_rpad "$u1" 12; u1=$RP
-  RR="${C_TXT}$np${RST}${bc}$b1${RST} ${C_DIM}$l1 $u1${RST}"
-}
 
 screen_wallets_title() {
   local dir="↑"; ((WALREV)) && dir="↓"
@@ -79,4 +67,27 @@ screen_wallets_viz() {
     viz_line $((r + 1)) "${C_ACC}$SPK${RST}"
     money_format "$SMIN"; a=$M; money_format "$SMAX"; viz_line $((r + 2)) "${C_DIM}min $a   max $M${RST}"
   fi
+}
+
+
+screen_wallets_row() {
+  local id nm b lo up bc np b1 l1 u1
+  IFS=$'\t' read -r id nm b lo up <<<"$1"
+  bc=$C_TXT
+  [[ $lo != - ]] && ((b <= lo)) && bc=$C_BAD
+  [[ $up != - ]] && ((b >= up)) && bc=$C_OK
+  if [[ $lo == - ]]; then l1="-"; else money_format "$lo"; l1=$M; fi
+  if [[ $up == - ]]; then u1="-"; else money_format "$up"; u1=$M; fi
+  RR2=""
+  if ((RH == 2)); then
+    text_pad "$nm" $((LW - 15)); np=$PAD
+    money_format "$b"; text_rpad "$M" 14; b1=$RP
+    RR="${C_TXT}$np${RST} ${bc}$b1${RST}"
+    RR2="${C_DIM}  lower $l1  upper $u1${RST}"
+    return 0
+  fi
+  text_pad "$nm" 18; np=$PAD
+  money_format "$b"; text_rpad "$M" 14; b1=$RP
+  text_rpad "$l1" 12; l1=$RP; text_rpad "$u1" 12; u1=$RP
+  RR="${C_TXT}$np${RST}${bc}$b1${RST} ${C_DIM}$l1 $u1${RST}"
 }

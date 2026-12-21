@@ -25,6 +25,12 @@ screen_trash_row() {
     W) lab=Wallet; desc=$f2 ;;
     *) lab=$kind; desc="" ;;
   esac
+  RR2=""
+  if ((RH == 2)); then
+    RR="${C_DIM}$d${RST} ${C_ACC}$lab${RST}"
+    RR2="${C_TXT}  $desc${RST}"
+    return 0
+  fi
   text_pad "$lab" 12
   RR="${C_DIM}$d${RST} ${C_ACC}$PAD${RST} ${C_TXT}$desc${RST}"
 }

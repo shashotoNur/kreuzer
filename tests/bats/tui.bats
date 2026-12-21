@@ -114,3 +114,43 @@ teardown() { kz_tmux kill-server 2>/dev/null || true; }
   kz_keys -l $'\e[<64;5;5M'
   kz_wait "1/6"
 }
+
+
+@test "a form taller than the window scrolls to keep the cursor visible" {
+  kz_start 100 12
+  kz_wait "Overview"
+  kz_keys x; kz_wait "Add expense"
+  kz_keys Down Down Down Down Down Down
+  kz_wait "[ Save ]"
+  [[ $(kz_screen) != *"Add expense"* ]]    # the title has scrolled out
+  kz_keys g
+  kz_wait "Add expense"
+}
+
+@test "the help list scrolls on a short window" {
+  kz_start 100 12
+  kz_wait "Overview"
+  kz_keys '?'; kz_wait "Keys - config"
+  [[ $(kz_screen) != *"quit"* ]]           # last entry is below the fold
+  kz_keys Down Down Down Down Down Down Down Down Down Down Down Down
+  kz_wait "quit"
+}
+
+@test "the full-screen chart view scrolls" {
+  kz_seed_rows 3
+  kz_start 60 20
+  kz_wait "Overview"
+  kz_keys v; kz_wait "Income  +"
+  [[ $(kz_screen) != *"Expenses  -"* ]]    # second pie starts below the window
+  kz_keys -l $'\e[<65;5;5M'; kz_keys -l $'\e[<65;5;5M'
+  kz_wait "Expenses  -"
+  kz_keys -l $'\e[<64;5;5M'; kz_keys -l $'\e[<64;5;5M'
+  kz_wait_gone "Expenses  -"
+}
+
+@test "categories become cards on narrow terminals" {
+  kz_start 44 24
+  kz_wait "Overview"
+  kz_keys 4
+  kz_wait "no quota"
+}

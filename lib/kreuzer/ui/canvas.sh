@@ -9,9 +9,29 @@
 # Nothing is written to the terminal here. Everything appends to BUF, which
 # ui/draw.sh flushes with a single printf per frame, so a redraw never flickers.
 
-# canvas_put ROW COL TEXT : move the cursor and write. Off-screen rows are ignored so
-# callers do not have to clip.
-canvas_put() { (($1 >= 1 && $1 <= ROWS)) || return 0; BUF+=$'\e['"$1;$2"'H'"$3"; }
+
+# Scrolling. With CVIEW set, row numbers passed to canvas_put and
+# canvas_highlight are logical rows of a taller page: VSCROLL rows are cut off
+# at the top and anything outside the body is dropped. Drawing code does not
+# change; it only gets clipped. Headers, footers and popups are drawn with
+# CVIEW=0, so they are never scrolled.
+CVIEW=0; VSCROLL=0
+
+canvas_put() {
+  local r=$1
+  if ((CVIEW)); then r=$((r - VSCROLL)); ((r >= BY0 && r <= BY1)) || return 0; fi
+  ((r >= 1 && r <= ROWS)) || return 0
+  BUF+=$'\e['"$r;$2"'H'"$3"
+}
+
+# The background is re-applied after every colour reset in the text, otherwise
+# the first reset would end the highlight mid-row.
+canvas_highlight() { # row col width text
+  local r=$1 t=${4//"$RST"/"$RST$BG_SEL"}
+  if ((CVIEW)); then r=$((r - VSCROLL)); ((r >= BY0 && r <= BY1)) || return 0; fi
+  ((r >= 1 && r <= ROWS)) || return 0
+  BUF+=$'\e['"$r;$2"'H'"$BG_SEL"$'\e['"$3"'X'"$t$RST"
+}
 
 # One-line status message, truncated to fit.
 canvas_flash() { text_clip "$2" $((COLS - 4)); MSG="$1$CLIP${RST}"; }
@@ -19,11 +39,6 @@ canvas_flash() { text_clip "$2" $((COLS - 4)); MSG="$1$CLIP${RST}"; }
 # Selected-row highlight. ECH (CSI n X) paints the background across the whole
 # width in one go, and the background is re-applied after every colour reset in
 # the text, otherwise the first reset would end the highlight mid-row.
-canvas_highlight() { # row col width text
-  (($1 >= 1 && $1 <= ROWS)) || return 0
-  local t=${4//"$RST"/"$RST$BG_SEL"}
-  BUF+=$'\e['"$1;$2"'H'"$BG_SEL"$'\e['"$3"'X'"$t$RST"
-}
 
 canvas_box() { # row col height width title
   local r=$1 c=$2 h=$3 w=$4 t=$5 i
