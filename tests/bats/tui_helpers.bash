@@ -66,3 +66,15 @@ kz_seed_rows() {
     printf '%s\t%s-0%d\t-\tE\t%d\t2\t1\t-\tn%d\n' $((100 + i)) "$ym" "$i" $((i * 100)) "$i"
   done >"$BATS_TEST_TMPDIR/data/$ym.tsv"
 }
+
+# kz_wait_re REGEX : like kz_wait, with an extended regular expression.
+kz_wait_re() {
+  local i
+  for ((i = 0; i < 50; i++)); do
+    kz_screen | grep -qE -- "$1" && return 0
+    sleep 0.1
+  done
+  echo "timed out waiting for: $1" >&2
+  kz_screen >&2
+  return 1
+}

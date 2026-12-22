@@ -29,7 +29,7 @@ check() { if [[ $2 == "$3" ]]; then echo "ok   $1"; else echo "FAIL $1: got [$2]
 balances_load
 entry_pick_expense; check "expense picker" "${PICK[*]}" "2	Food"
 entry_pick_wallet; check "wallet picker" "${PICK[0]}" "1	Cash"
-entry_default_date; check "default date outside current month" "$DMY" 01/10/2026
+entry_default_date; check "default date is today" "$DMY" "$(date +%d/%m/%Y)"
 
 alerts_check 2026-11 2 1 "" E
 check "lower bound warning" "${ALERTS[0]:0:15}" "W:Warning: Cash"

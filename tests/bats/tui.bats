@@ -154,3 +154,50 @@ teardown() { kz_tmux kill-server 2>/dev/null || true; }
   kz_keys 4
   kz_wait "no quota"
 }
+
+@test "a new entry opens with today's date and the current time" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys x; kz_wait "Add expense"
+  kz_wait_re "Date +$(date +%d/%m/%Y)"
+  kz_wait_re "Time +[0-9]{2}:[0-9]{2}"
+}
+
+@test "typing digits sets the date segments" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys x; kz_wait "Add expense"
+  kz_keys Down Down Down Enter
+  kz_keys -l 0503
+  kz_keys Enter
+  kz_wait_re "Date +05/03/[0-9]{4}"
+}
+
+@test "the time can be cleared and shows --:--" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys x; kz_wait "Add expense"
+  kz_keys Down Down Down Down Enter
+  kz_keys c Enter
+  kz_wait "--:--"
+}
+
+@test "the calendar opens and closes" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys x; kz_wait "Add expense"
+  kz_keys Down Down Down Enter c
+  kz_wait "Mo Tu We Th Fr Sa Su"
+  kz_keys Escape
+  kz_wait_gone "Mo Tu We Th Fr Sa Su"
+}
+
+@test "u undoes an accepted field in a form" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys x; kz_wait "Add expense"
+  kz_keys Enter; kz_keys -l 5; kz_keys Enter
+  kz_wait_re "Amount +5.00"
+  kz_keys u
+  kz_wait_re "Amount +-"
+}

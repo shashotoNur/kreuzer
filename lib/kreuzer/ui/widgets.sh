@@ -48,6 +48,7 @@ widget_pick() {
     draw; input_read_key; MSG=""
     case $KEY in RESIZE) continue ;; EOF) OVERLAY=""; return 1 ;; esac
     act=${KEYMAP[$KEY]:-}
+    case $KEY in WHEELUP) act=up ;; WHEELDOWN) act=down ;; esac
     case $act in
       up) ((PSEL > 0)) && PSEL=$((PSEL - 1)) ;;
       down) ((PSEL < n - 1)) && PSEL=$((PSEL + 1)) ;;
@@ -66,37 +67,87 @@ widget_pick() {
 }
 
 # ------------------------------------------------------------------ line editor
-# widget_edit_view WIDTH -> EV : the buffer with a reverse-video block at the cursor,
-# scrolled so the cursor is always inside the field. The terminal's own cursor is
-# hidden for the whole session, so the cursor is drawn by hand.
-widget_edit_view() {
-  local w=$1 s=0 rel vis cur
-  ((w < 1)) && w=1
-  ((EPOS >= w)) && s=$((EPOS - w + 1))
-  vis=${EBUF:s:w}; rel=$((EPOS - s))
-  cur=${vis:rel:1}; [[ -z $cur ]] && cur=" "
-  EV="${vis:0:rel}"$'\e[7m'"$cur"$'\e[27m'"${vis:rel+1}"
+
+# ------------------------------------------------------------------ line editor
+# EBUF is the text, EPOS the cursor (in characters). Undo works on snapshots: a
+# run of typed characters is one step, every deletion is its own step, and
+# moving the cursor ends a run.
+EU_B=(); EU_P=(); RU_B=(); RU_P=(); EU_OP=""
+
+widget_edit_snapshot() { # op : remember the buffer before a change
+  [[ $1 == type && $EU_OP == type ]] && return 0
+  EU_B+=("$EBUF"); EU_P+=("$EPOS"); RU_B=(); RU_P=(); EU_OP=$1
 }
 
-widget_edit_insert() { ((${#EBUF} < 200)) || return 0; EBUF=${EBUF:0:EPOS}$1${EBUF:EPOS}; EPOS=$((EPOS + 1)); }
+widget_edit_undo() {
+  local n=${#EU_B[@]}
+  ((n)) || return 0
+  RU_B+=("$EBUF"); RU_P+=("$EPOS")
+  EBUF=${EU_B[n - 1]}; EPOS=${EU_P[n - 1]}
+  unset "EU_B[$((n - 1))]" "EU_P[$((n - 1))]"; EU_OP=""
+}
+
+widget_edit_redo() {
+  local n=${#RU_B[@]}
+  ((n)) || return 0
+  EU_B+=("$EBUF"); EU_P+=("$EPOS")
+  EBUF=${RU_B[n - 1]}; EPOS=${RU_P[n - 1]}
+  unset "RU_B[$((n - 1))]" "RU_P[$((n - 1))]"; EU_OP=""
+}
+
+widget_edit_insert() {
+  ((${#EBUF} < 200)) || return 0
+  widget_edit_snapshot type
+  EBUF=${EBUF:0:EPOS}$1${EBUF:EPOS}; EPOS=$((EPOS + 1))
+}
+
+# widget_edit_view WIDTH -> EV : the buffer with a reverse-video block at the
+# cursor. Scrolling and clipping count terminal cells, not characters, so wide
+# text (CJK, emoji) keeps the cursor where it is drawn. The terminal's own
+# cursor is hidden for the whole session, so the cursor is drawn by hand.
+widget_edit_view() {
+  local w=$1 s=0 i ch cur before used pre post=""
+  ((w < 1)) && w=1
+  text_width "${EBUF:0:EPOS}"; before=$TW
+  while ((before + 1 > w && s < EPOS)); do
+    text_width "${EBUF:s:1}"; before=$((before - TW)); s=$((s + 1))
+  done
+  pre=${EBUF:s:EPOS-s}
+  cur=${EBUF:EPOS:1}; [[ -z $cur ]] && cur=" "
+  text_width "$cur"; used=$((before + TW))
+  for ((i = EPOS + 1; i < ${#EBUF}; i++)); do
+    ch=${EBUF:i:1}; text_width "$ch"
+    ((used + TW > w)) && break
+    post+=$ch; used=$((used + TW))
+  done
+  EV="$pre"$'\e[7m'"$cur"$'\e[27m'"$post"
+}
 
 # Edits EBUF in place. Status 0 on Enter (after EDIT_CHECK passes, if set),
 # 1 on Esc. A failing EDIT_CHECK keeps the editor open so the user can correct it.
 widget_edit() {
+  EU_B=(); EU_P=(); RU_B=(); RU_P=(); EU_OP=""
   while :; do
     draw; input_read_key; MSG=""
     case $KEY in
-      RESIZE) ;;
+      RESIZE | IGNORE | WHEELUP | WHEELDOWN) ;;
       EOF | ESC) return 1 ;;
       ENTER) if [[ -n $EDIT_CHECK ]]; then "$EDIT_CHECK" || continue; fi; return 0 ;;
-      LEFT) ((EPOS > 0)) && EPOS=$((EPOS - 1)) ;;
-      RIGHT) ((EPOS < ${#EBUF})) && EPOS=$((EPOS + 1)) ;;
-      HOME | CTRL_A) EPOS=0 ;;
-      END | CTRL_E) EPOS=${#EBUF} ;;
-      BACKSPACE) if ((EPOS > 0)); then EBUF=${EBUF:0:EPOS-1}${EBUF:EPOS}; EPOS=$((EPOS - 1)); fi ;;
-      DELETE) EBUF=${EBUF:0:EPOS}${EBUF:EPOS+1} ;;
-      CTRL_U) EBUF=${EBUF:EPOS}; EPOS=0 ;;
-      CTRL_K) EBUF=${EBUF:0:EPOS} ;;
+      LEFT) ((EPOS > 0)) && EPOS=$((EPOS - 1)); EU_OP="" ;;
+      RIGHT) ((EPOS < ${#EBUF})) && EPOS=$((EPOS + 1)); EU_OP="" ;;
+      HOME | CTRL_A) EPOS=0; EU_OP="" ;;
+      END | CTRL_E) EPOS=${#EBUF}; EU_OP="" ;;
+      BACKSPACE)
+        if ((EPOS > 0)); then
+          widget_edit_snapshot delete
+          EBUF=${EBUF:0:EPOS-1}${EBUF:EPOS}; EPOS=$((EPOS - 1))
+        fi ;;
+      DELETE)
+        if ((EPOS < ${#EBUF})); then widget_edit_snapshot delete; EBUF=${EBUF:0:EPOS}${EBUF:EPOS+1}; fi ;;
+      CTRL_U) widget_edit_snapshot cut; EBUF=${EBUF:EPOS}; EPOS=0 ;;
+      CTRL_K) widget_edit_snapshot cut; EBUF=${EBUF:0:EPOS} ;;
+      CTRL_Z) widget_edit_undo ;;
+      CTRL_Y) widget_edit_redo ;;
       SPACE) widget_edit_insert " " ;;
       COMMA) widget_edit_insert "," ;;
       *) ((${#KEY} == 1)) && widget_edit_insert "$KEY" ;;

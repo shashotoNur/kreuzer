@@ -153,11 +153,11 @@ draw_form() {
   text_clip "$FTITLE" "$LW"; canvas_put "$r" "$LX" "${BOLD}${C_ACC}$CLIP${RST}"; r=$((r + 2))
   for ((i = 0; i < n; i++)); do
     text_pad "${FL[i]}" 13; lab=$PAD; t=${FA[i]%%:*}
-    if ((i == EDIT)); then widget_edit_view "$vw"; val=$EV
+    if ((i == EDIT)); then if ((SEGON)); then datetime_view; else widget_edit_view "$vw"; fi; val=$EV
     else
       val=${FV[i]}
       [[ $t == choice ]] && val="‹ $val ›"
-      [[ -z $val ]] && { [[ $t == pick ]] && val="(choose)" || val="-"; }
+      if [[ -z $val ]]; then case $t in pick) val="(choose)" ;; time) val="--:--" ;; *) val="-" ;; esac; fi
       val=${val:0:vw}
     fi
     line="${C_DIM}$lab${RST} ${C_TXT}$val${RST}"

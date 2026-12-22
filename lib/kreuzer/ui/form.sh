@@ -91,17 +91,55 @@ form_submit() {
   return 0
 }
 
+
+# ------------------------------------------------------------------ field history
+# u and U in a form step through accepted field changes (typing inside a field
+# has its own Ctrl-Z). Parallel arrays, not joined strings: values and ids may be
+# empty, and `read` with a tab separator would collapse empty fields.
+FU_I=(); FU_V=(); FU_ID=(); FR_I=(); FR_V=(); FR_ID=()
+
+form_history_push() { # index old_value old_id
+  FU_I+=("$1"); FU_V+=("$2"); FU_ID+=("$3")
+  FR_I=(); FR_V=(); FR_ID=()
+}
+
+form_history_undo() {
+  local n=${#FU_I[@]} i
+  ((n)) || { canvas_flash "$C_DIM" "Nothing to undo"; return 0; }
+  i=${FU_I[n - 1]}
+  FR_I+=("$i"); FR_V+=("${FV[i]}"); FR_ID+=("${FID[i]}")
+  FV[i]=${FU_V[n - 1]}; FID[i]=${FU_ID[n - 1]}
+  unset "FU_I[$((n - 1))]" "FU_V[$((n - 1))]" "FU_ID[$((n - 1))]"
+  FCUR=$i; FDIRTY=1
+}
+
+form_history_redo() {
+  local n=${#FR_I[@]} i
+  ((n)) || { canvas_flash "$C_DIM" "Nothing to redo"; return 0; }
+  i=${FR_I[n - 1]}
+  FU_I+=("$i"); FU_V+=("${FV[i]}"); FU_ID+=("${FID[i]}")
+  FV[i]=${FR_V[n - 1]}; FID[i]=${FR_ID[n - 1]}
+  unset "FR_I[$((n - 1))]" "FR_V[$((n - 1))]" "FR_ID[$((n - 1))]"
+  FCUR=$i; FDIRTY=1
+}
+
 # Status 0 when saved, 1 when cancelled. FDIRTY makes draw_form recompute the
 # preview only after a value changed, not on every cursor move.
 form_run() {
-  local n=${#FL[@]} act t v i idx
+  local n=${#FL[@]} act t v i idx ov oid
   local -a opts
-  MODE=form; FCUR=0; FDIRTY=1; EDIT=-1; OVERLAY=""
+  MODE=form; FCUR=0; FDIRTY=1; EDIT=-1; SEGON=0; OVERLAY=""
+  FU_I=(); FU_V=(); FU_ID=(); FR_I=(); FR_V=(); FR_ID=()
   while :; do
     draw; input_read_key; MSG=""
-    case $KEY in RESIZE) continue ;; EOF) MODE=list; return 1 ;; esac
+    case $KEY in
+      RESIZE | IGNORE) continue ;;
+      EOF) MODE=list; return 1 ;;
+      u) form_history_undo; continue ;;
+      U) form_history_redo; continue ;;
+    esac
     act=${KEYMAP[$KEY]:-}
-    case $KEY in TAB) act=down ;; SHIFT_TAB) act=up ;; esac
+    case $KEY in TAB) act=down ;; SHIFT_TAB) act=up ;; WHEELUP) act=up ;; WHEELDOWN) act=down ;; esac
     case $act in
       up) ((FCUR > 0)) && FCUR=$((FCUR - 1)) ;;
       down) ((FCUR < n)) && FCUR=$((FCUR + 1)) ;;
@@ -112,20 +150,32 @@ form_run() {
         if ((FCUR == n)); then
           if form_submit; then MODE=list; return 0; fi
         else
-          t=${FA[FCUR]}
+          t=${FA[FCUR]}; ov=${FV[FCUR]}; oid=${FID[FCUR]}
           case ${t%%:*} in
             choice)
               IFS='|' read -ra opts <<<"${t#choice:}"
-              v=${FV[FCUR]}; list_cycle v "${opts[@]}"; FV[FCUR]=$v; FDIRTY=1 ;;
+              v=$ov; list_cycle v "${opts[@]}"; FV[FCUR]=$v; FDIRTY=1
+              form_history_push "$FCUR" "$ov" "$oid" ;;
             pick | opick)
               PICK=(); "${t#*:}"; idx=0
               for ((i = 0; i < ${#PICK[@]}; i++)); do
-                if [[ ${PICK[i]%%$'\t'*} == "${FID[FCUR]}" ]]; then idx=$i; break; fi
+                if [[ ${PICK[i]%%$'\t'*} == "$oid" ]]; then idx=$i; break; fi
               done
               if widget_pick "${FL[FCUR]}" "$idx"; then
-                FV[FCUR]=$PICK_LABEL; FID[FCUR]=$PICK_ID; FDIRTY=1; FCUR=$((FCUR + 1))
+                FV[FCUR]=$PICK_LABEL; FID[FCUR]=$PICK_ID; FDIRTY=1
+                [[ $PICK_ID == "$oid" ]] || form_history_push "$FCUR" "$ov" "$oid"
+                FCUR=$((FCUR + 1))
               fi ;;
-            *) form_edit_field "$FCUR" && FCUR=$((FCUR + 1)) ;;
+            date | time)
+              if datetime_edit "$FCUR" "${t%%:*}"; then
+                [[ ${FV[FCUR]} == "$ov" ]] || form_history_push "$FCUR" "$ov" "$oid"
+                FCUR=$((FCUR + 1))
+              fi ;;
+            *)
+              if form_edit_field "$FCUR"; then
+                [[ ${FV[FCUR]} == "$ov" ]] || form_history_push "$FCUR" "$ov" "$oid"
+                FCUR=$((FCUR + 1))
+              fi ;;
           esac
         fi ;;
     esac

@@ -27,9 +27,7 @@ entry_pick_expense() { entry_pick_categories E; }
 # confirmation, never silently applied.
 entry_default_date() { # -> DMY
   local t; printf -v t '%(%F)T' -1
-  if [[ $SCREEN == daily ]]; then date_display "$DAY"
-  elif [[ ${t:0:7} == "$MONTH" ]]; then date_display "$t"
-  else date_display "$MONTH-01"; fi
+  if [[ $SCREEN == daily ]]; then date_display "$DAY"; else date_display "$t"; fi
 }
 
 # A save may land in a month other than the one on screen (the date field is
@@ -83,6 +81,7 @@ entry_form() {
   if [[ $kind == I ]]; then ttl="Add income"; pk=entry_pick_income; vz=viz_entry_income
   else ttl="Add expense"; pk=entry_pick_expense; vz=viz_entry_expense; fi
   entry_default_date; vd=$DMY
+  printf -v vtm "%(%H:%M)T" -1
   IFS=$'\t' read -r vwid vw _ <<<"${WB[0]}"
   # The last used wallet is preselected: people tend to enter in runs.
   [[ -n $LASTW ]] && balances_name "$LASTW" && { vwid=$LASTW; vw=$WNM; }
@@ -99,8 +98,8 @@ entry_form() {
   form_field Amount money "$va" "Amount, for example 12.50"
   form_field Category "pick:$pk" "$vc" "Enter to choose, type a letter to jump" "$vcid"
   form_field Wallet "pick:entry_pick_wallet" "$vw" "Enter to choose" "$vwid"
-  form_field Date date "$vd" "DD/MM/YYYY, or DD/MM for this year"
-  form_field Time time "$vtm" "HH:MM, optional"
+  form_field Date date "$vd" "Arrows: segment and value. Digits: type. t: today. c: calendar"
+  form_field Time time "$vtm" "Arrows: segment and value. n: now. c or Delete: clear"
   form_field Note otext "$vnt" "Optional"
   if form_run; then
     money_parse "${FV[0]}"; cents=$PM

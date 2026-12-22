@@ -34,6 +34,7 @@ transfer_form() { # [row]
   ((${#WB[@]} >= 2)) || { canvas_flash "$C_WARN" "Transfers need at least two wallets"; draw; return 0; }
   FKIND=T; OLD_M=""; OLD_AMT=0; OLD_WAL=""; OLD_WAL2=""
   entry_default_date; vd=$DMY
+  printf -v vtm "%(%H:%M)T" -1
   IFS=$'\t' read -r vfid vf _ <<<"${WB[0]}"
   IFS=$'\t' read -r vtid vt _ <<<"${WB[1]}"
   if [[ -n $row ]]; then
@@ -53,8 +54,8 @@ transfer_form() { # [row]
   form_field From "pick:entry_pick_wallet" "$vf" "Source wallet" "$vfid"
   form_field To "pick:entry_pick_wallet" "$vt" "Destination wallet" "$vtid"
   form_field Fee omoney "$vfee" "Optional, recorded as an expense on the source wallet"
-  form_field Date date "$vd" "DD/MM/YYYY, or DD/MM for this year"
-  form_field Time time "$vtm" "HH:MM, optional"
+  form_field Date date "$vd" "Arrows: segment and value. Digits: type. t: today. c: calendar"
+  form_field Time time "$vtm" "Arrows: segment and value. n: now. c or Delete: clear"
   form_field Note otext "$nt" "Optional"
   if form_run; then
     money_parse "${FV[0]}"; amt=$PM

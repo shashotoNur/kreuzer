@@ -34,7 +34,7 @@ term_cleanup() {
 term_start() {
   [[ -t 0 && -t 1 ]] || log_die "needs an interactive terminal"
   OLD_STTY=$(stty -g) || log_die "cannot read terminal settings"
-  stty -echo
+  stty -echo -ixon susp undef 2>/dev/null || stty -echo
   printf '\e[?1049h\e[?25l\e[?7l'
   [[ ${CFG[mouse]:-on} == on ]] && printf '\e[?1000h\e[?1006h'
   TUI=1

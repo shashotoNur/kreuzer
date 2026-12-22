@@ -4,6 +4,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Added
+- Segmented date and time inputs, a calendar popup, and a clearable time field. Dates can no longer be invalid.
+- New entries open with today's date (the viewed day on the Daily screen) and the current time.
+- Undo and redo for typing in text fields (`Ctrl-Z`, `Ctrl-Y`) and for accepted fields in forms (`u`, `U`).
+- Mouse wheel navigation in forms and pickers.
+
+### Fixed
+- The line editor misplaced the cursor next to wide characters.
+
 ## [0.2.0]
 
 ### Added

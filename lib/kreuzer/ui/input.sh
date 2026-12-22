@@ -10,6 +10,7 @@
 # KEY is a printable character or one of: ENTER ESC TAB SHIFT_TAB SPACE COMMA
 # BACKSPACE UP DOWN LEFT RIGHT HOME END DELETE PGUP PGDN CTRL_A CTRL_D CTRL_E
 # CTRL_K CTRL_U WHEELUP WHEELDOWN RESIZE IGNORE EOF UNKNOWN.
+# CTRL_Y CTRL_Z REDO UNDO
 # Space and comma get names because the config file separates keys with commas.
 #
 # Every loop that waits for input calls input_read_key, so the layout is
@@ -40,6 +41,8 @@ input_read_key() {
     $'\x05') KEY=CTRL_E ;;
     $'\x0b') KEY=CTRL_K ;;
     $'\x15') KEY=CTRL_U ;;
+    $'\x19') KEY=CTRL_Y ;;
+    $'\x1a') KEY=CTRL_Z ;;
     $'\e')
       # A lone Esc and an escape sequence both start with the same byte. The
       # short timeout tells them apart: sequences arrive in one burst.

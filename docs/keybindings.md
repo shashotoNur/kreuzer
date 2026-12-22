@@ -46,4 +46,14 @@ These are the defaults. Change them in the `[keys]` section of `~/.config/kreuze
 
 Fixed keys that cannot be rebound: Page Up, Page Down, Home and End scroll lists. The mouse wheel moves the selection by three rows. In the full-screen chart view, the movement keys, Page Up and Down, Home, End and the wheel scroll the charts. In the help, Up, Down and the wheel scroll. In forms, Tab and Shift-Tab move between fields, Enter edits or chooses, and Esc cancels. In text fields: Left, Right, Home, End, Backspace, Delete, `Ctrl-A`, `Ctrl-E`, `Ctrl-K` and `Ctrl-U` work as usual.
 
+## Forms and inputs
+
+In forms, `u` undoes and `U` redoes accepted field changes.
+
+- **Text fields:** `Ctrl-Z` undoes and `Ctrl-Y` redoes typing.
+- **Date fields:** Left/Right moves between date segments; Up/Down changes the selected segment; digits enter values; `t` selects today; `c` opens the calendar.
+- **Time fields:** Left/Right moves between time segments; Up/Down changes the selected segment; digits enter values; `n` selects the current time; `c` or Delete clears the field.
+- **Calendar:** Arrow keys navigate dates; PgUp/PgDn changes the month; `t` selects today; Enter confirms; Esc cancels.
+- **Mouse wheel:** Moves between form fields and picker items.
+
 Search syntax: free words match category, wallet and note. `from:DD/MM/YYYY`, `to:DD/MM/YYYY`, `min:12.50` and `max:99` filter. A word wrapped in slashes, such as `/rent|food/`, is a regular expression.
