@@ -4,6 +4,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+- Data format 2 with a parent_id column, automatic migration with a backup, and kreuzer verify.
+
 ## [0.3.0]
 
 ### Added

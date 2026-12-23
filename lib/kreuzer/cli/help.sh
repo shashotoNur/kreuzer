@@ -15,6 +15,7 @@ Usage: $APP [command]
   (none)             start the interactive interface
   export [YYYY-MM]   print a month as CSV
   backup             create a .tar.gz of the data directory next to it
+  verify             check the data files for consistency
   --dump-keys        print the key bindings in effect
   --check            check dependencies and show paths
   -V, --version      print the version

@@ -30,7 +30,7 @@ KREUZER_MODULES=(
   core/log core/text core/list core/money core/dates core/deps
   config/config config/keys
   ui/theme ui/state
-  data/store data/categories data/wallets data/transactions data/budget data/trash
+  data/store data/categories data/wallets data/transactions data/budget data/trash data/verify data/migrate
   domain/balances domain/totals domain/series domain/alerts
   ui/term ui/input ui/canvas ui/widgets ui/datetime ui/form ui/draw
   viz/bars viz/pie viz/blocks viz/entry
@@ -38,7 +38,7 @@ KREUZER_MODULES=(
   screens/wallets screens/budget screens/search screens/trash
   forms/entry forms/transfer forms/category forms/wallet forms/budget forms/settings
   app/actions
-  cli/help cli/setup cli/export cli/backup cli/check
+  cli/help cli/setup cli/export cli/backup cli/check cli/verify
 )
 
 # Must stay at top level: inside a function, `declare` in the modules would
@@ -76,9 +76,10 @@ main() {
   case $cmd in
     export) store_set_paths; cli_export "${2:-$(date +%Y-%m)}"; return $? ;;
     backup) store_set_paths; cli_backup; return $? ;;
+    verify) store_set_paths; cli_verify; return $? ;;
     "") ;;
     *) cli_usage >&2; return 1 ;;
   esac
-  store_init; cli_ensure_basics; store_auto_purge
+  store_init; migrate_run; cli_ensure_basics; store_auto_purge
   term_start; main_loop
 }

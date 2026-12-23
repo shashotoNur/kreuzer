@@ -14,8 +14,8 @@ screen_trash_load() {
 }
 
 screen_trash_row() {
-  local tid ts kind src f1 f2 f3 f4 f5 f6 f7 f8 f9 d lab desc sg=0 nt=""
-  IFS=$'\t' read -r tid ts kind src f1 f2 f3 f4 f5 f6 f7 f8 f9 <<<"$1"
+  local tid ts kind src f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 d lab desc sg=0 nt=""
+  IFS=$'\t' read -r tid ts kind src f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 <<<"$1"
   printf -v d '%(%d/%m/%Y %H:%M)T' "$ts"
   case $kind in
     T) lab=Transaction; sg=$f5; [[ $f4 == E || $f4 == TO ]] && sg=$((-f5))
@@ -41,7 +41,7 @@ screen_trash_title() {
 }
 
 screen_trash_viz() {
-  local r=$VY n=${#ROWS_DATA[@]} t cc w tid ts kind src f1 f2 f3 f4 f5 f6 f7 f8 f9 d rk pk ek
+  local r=$VY n=${#ROWS_DATA[@]} t cc w tid ts kind src f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 d rk pk ek
   viz_section "$r" "Trash"; r=$((r + 1))
   if ((n == 0)); then viz_line "$r" "${C_DIM}Trash is empty.${RST}"; return 0; fi
   read -r t cc w < <(printf '%s\n' "${ROWS_DATA[@]}" | awk -F'\t' '{c[$3]++} END{print c["T"]+0, c["C"]+0, c["W"]+0}')
@@ -52,7 +52,7 @@ screen_trash_viz() {
     viz_line $((r + 3)) "${C_DIM}Auto-purge after ${CFG[auto_purge_days]} days${RST}"
   else viz_line $((r + 3)) "${C_DIM}Auto-purge is off${RST}"; fi
   r=$((r + 5))
-  IFS=$'\t' read -r tid ts kind src f1 f2 f3 f4 f5 f6 f7 f8 f9 <<<"${ROWS_DATA[SEL]}"
+  IFS=$'\t' read -r tid ts kind src f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 <<<"${ROWS_DATA[SEL]}"
   printf -v d '%(%d/%m/%Y %H:%M)T' "$ts"
   viz_section "$r" "Selected"; r=$((r + 1))
   viz_line "$r" "${C_DIM}Deleted ${RST}${C_TXT}$d${RST}"; r=$((r + 1))

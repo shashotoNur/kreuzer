@@ -75,10 +75,11 @@ tx_load_month() {
   if [[ -f $f ]]; then tx_load "$f"; else TX=(); fi
 }
 
-
 # ------------------------------------------------------------------ writers
 # Values arrive validated. Empty time and note must be passed as "-", because
 # `read` with a tab separator collapses empty fields and shifts later columns.
+# The last column is the parent id ("-" for top-level entries); the rules that
+# guard it live in the service layer.
 
 # tx_save ID OLD_DATE DATE TIME KIND CENTS CATEGORY WALLET NOTE
 # An empty ID creates a row. Editing removes the old row, then appends the new
@@ -86,7 +87,7 @@ tx_load_month() {
 tx_save() {
   local id=$1
   if [[ -n $id ]]; then store_row_remove "$DATA/${2:0:7}.tsv" "$id"; else store_next_id; id=$NID; fi
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t-\t%s\n' "$id" "$3" "$4" "$5" "$6" "$7" "$8" "$9" >>"$DATA/${3:0:7}.tsv"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t-\t%s\t-\n' "$id" "$3" "$4" "$5" "$6" "$7" "$8" "$9" >>"$DATA/${3:0:7}.tsv"
 }
 
 # tx_save_transfer TID OLD_DATE DATE TIME AMOUNT FROM TO FEE NOTE -> FEEC
@@ -100,20 +101,20 @@ tx_save_transfer() {
     f="$DATA/${old:0:7}.tsv"; awk -F'\t' -v t="$tid" '$8!=t' "$f" | store_atomic "$f"
   else store_next_id; tid=$NID; fi
   f="$DATA/${d:0:7}.tsv"
-  store_next_id; printf '%s\t%s\t%s\tTO\t%s\t-\t%s\t%s\t%s\n' "$NID" "$d" "$t" "$amt" "$from" "$tid" "$note" >>"$f"
-  store_next_id; printf '%s\t%s\t%s\tTI\t%s\t-\t%s\t%s\t%s\n' "$NID" "$d" "$t" "$amt" "$to" "$tid" "$note" >>"$f"
+  store_next_id; printf '%s\t%s\t%s\tTO\t%s\t-\t%s\t%s\t%s\t-\n' "$NID" "$d" "$t" "$amt" "$from" "$tid" "$note" >>"$f"
+  store_next_id; printf '%s\t%s\t%s\tTI\t%s\t-\t%s\t%s\t%s\t-\n' "$NID" "$d" "$t" "$amt" "$to" "$tid" "$note" >>"$f"
   if ((fee > 0)); then
     category_ensure_fee; store_next_id
-    printf '%s\t%s\t%s\tE\t%s\t%s\t%s\t%s\t-\n' "$NID" "$d" "$t" "$fee" "$FEEC" "$from" "$tid" >>"$f"
+    printf '%s\t%s\t%s\tE\t%s\t%s\t%s\t%s\t-\t-\n' "$NID" "$d" "$t" "$fee" "$FEEC" "$from" "$tid" >>"$f"
   fi
 }
 
 # tx_transfer_parts TID DATE -> TP_FROM TP_TO TP_AMT TP_FEE TP_NOTE
 # Rebuilds a transfer from all its rows, whichever row the user selected.
 tx_transfer_parts() {
-  local r1 r2 r3 r4 r5 r6 r7 r8 r9
+  local r1 r2 r3 r4 r5 r6 r7 r8 r9 r10
   TP_FROM=""; TP_TO=""; TP_AMT=0; TP_FEE=0; TP_NOTE="-"
-  while IFS=$'\t' read -r r1 r2 r3 r4 r5 r6 r7 r8 r9; do
+  while IFS=$'\t' read -r r1 r2 r3 r4 r5 r6 r7 r8 r9 r10; do
     case $r4 in TO) TP_FROM=$r7; TP_AMT=$r5; TP_NOTE=$r9 ;; TI) TP_TO=$r7 ;; E) TP_FEE=$r5 ;; esac
   done < <(awk -F'\t' -v t="$1" '$8==t' "$DATA/${2:0:7}.tsv")
 }

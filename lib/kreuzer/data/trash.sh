@@ -38,9 +38,9 @@ trash_tx() { # id iso_date transfer_id
 # A restored category or wallet goes to the end of its list: reusing the old sort
 # position could collide with a sort_order that was handed out since.
 trash_restore() { # one trash row
-  local tid ts kind src r1 r2 r3 r4 r5 r6 r7 r8 r9 l so
+  local tid ts kind src r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 l so
   local -a sib
-  IFS=$'\t' read -r tid ts kind src r1 r2 r3 r4 r5 r6 r7 r8 r9 <<<"$1"
+  IFS=$'\t' read -r tid ts kind src r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 <<<"$1"
   case $kind in
     T)
       if [[ $r8 != - ]]; then mapfile -t sib < <(awk -F'\t' -v t="$r8" '$3=="T" && $12==t' "$TRASH")
@@ -61,8 +61,8 @@ trash_restore() { # one trash row
 }
 
 trash_purge() { # one trash row
-  local tid ts kind src r1 r2 r3 r4 r5 r6 r7 r8 r9
-  IFS=$'\t' read -r tid ts kind src r1 r2 r3 r4 r5 r6 r7 r8 r9 <<<"$1"
+  local tid ts kind src r1 r2 r3 r4 r5 r6 r7 r8 r9 r10
+  IFS=$'\t' read -r tid ts kind src r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 <<<"$1"
   case $kind in
     T) if [[ $r8 != - ]]; then awk -F'\t' -v t="$r8" '!($3=="T" && $12==t)' "$TRASH" | store_atomic "$TRASH"
        else store_row_remove "$TRASH" "$tid"; fi ;;

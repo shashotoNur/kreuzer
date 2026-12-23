@@ -39,10 +39,10 @@ check "wallet name, own id excluded" "$(yn wallet_name_exists bank 3)" no
 
 M11=$DATA/2026-11.tsv
 tx_save "" "" 2026-11-03 - E 1250 1 3 lunch
-check "tx created" "$(<"$M11")" $'4\t2026-11-03\t-\tE\t1250\t1\t3\t-\tlunch'
+check "tx created" "$(<"$M11")" $'4\t2026-11-03\t-\tE\t1250\t1\t3\t-\tlunch\t-'
 tx_save 4 2026-11-03 2026-12-01 - E 1300 1 3 lunch
 check "edit leaves old month" "$(grep -c '^4' "$M11")" 0
-check "edit lands in new month" "$(<"$DATA/2026-12.tsv")" $'4\t2026-12-01\t-\tE\t1300\t1\t3\t-\tlunch'
+check "edit lands in new month" "$(<"$DATA/2026-12.tsv")" $'4\t2026-12-01\t-\tE\t1300\t1\t3\t-\tlunch\t-'
 
 tx_save_transfer "" "" 2026-11-05 - 1000 3 9 50 moved
 check "fee category id" "$FEEC" 8

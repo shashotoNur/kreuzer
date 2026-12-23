@@ -28,8 +28,13 @@ All files are UTF-8, tab-separated, one record per line, under the data director
 | 7 | wallet id |
 | 8 | transfer id, `-` when not part of a transfer |
 | 9 | note, `-` when empty |
+| 10 | parent id, `-` for top-level entries |
 
 A transfer is a `TO` row, a `TI` row, and optionally an `E` row for the fee (in the `Transfer fees` category). All share the transfer id in column 8. Transfers never count as income or expense.
+
+## Format version
+
+`meta/version` holds the format number (currently 2). A directory without the file is format 1, from releases before 0.4.0, and is converted on the next start after writing a backup tarball next to the data directory. Data from a newer format is refused. `kreuzer verify` checks the files for consistency without changing them.
 
 ## `meta/categories.tsv`
 
@@ -48,7 +53,7 @@ Both are "effective from" records. The value for a month is the latest record at
 
 ## `meta/trash.tsv`
 
-`trash_id`, `deleted_at` (epoch seconds), `kind` (`T` transaction, `C` category, `W` wallet), `source_file` (the month file for `T`, otherwise `-`), then the original record verbatim. Restoring copies the record back with its original id. All rows of a transfer are trashed and restored together.
+`trash_id`, `deleted_at` (epoch seconds), `kind` (`T` transaction, `C` category, `W` wallet), `source_file` (the month file for `T`, otherwise `-`), then the original record verbatim. Transaction records have 10 columns since format 2. Restoring copies the record back with its original id. All rows of a transfer are trashed and restored together.
 
 ## Names are resolved at read time
 

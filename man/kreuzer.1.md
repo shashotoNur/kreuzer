@@ -26,6 +26,9 @@ Without a command it starts the interactive interface. Press **?** inside it for
 **backup**
 :   Write a timestamped `.tar.gz` of the data directory next to it and print its path.
 
+**verify**
+:   Check the data files for consistency (ids, amounts, transfers, sub-entry rules) without changing them. Exit status 1 when a problem is found.
+
 **\--dump-keys**
 :   Print the key bindings in effect, in configuration file syntax.
 

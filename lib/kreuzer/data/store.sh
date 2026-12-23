@@ -15,7 +15,7 @@
 store_set_paths() {
   DATA=${CFG[data_dir]}
   CATS="$DATA/meta/categories.tsv"; WALS="$DATA/meta/wallets.tsv"; QUOTAS="$DATA/meta/quotas.tsv"
-  BUDG="$DATA/meta/budget.tsv"; TRASH="$DATA/meta/trash.tsv"; SEQ="$DATA/meta/seq"
+  BUDG="$DATA/meta/budget.tsv"; TRASH="$DATA/meta/trash.tsv"; SEQ="$DATA/meta/seq"; VERSIONF="$DATA/meta/version"
 }
 
 store_init() {
