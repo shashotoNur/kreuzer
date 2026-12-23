@@ -17,7 +17,7 @@ series_daily() { # month kind -> SPK
   local f="$DATA/$1.tsv" nd; [[ -f $f ]] || f=/dev/null
   nd=$(date -d "$1-01 +1 month -1 day" +%d)
   SPK=$(awk -F'\t' -v nd=$((10#$nd)) -v k="$2" '
-    $4==k { d=substr($2,9,2)+0; s[d]+=$5; if (s[d]>mx) mx=s[d] }
+    $4==k && $10 !~ /^[0-9]+$/ { d=substr($2,9,2)+0; s[d]+=$5; if (s[d]>mx) mx=s[d] }
     END { split("▁ ▂ ▃ ▄ ▅ ▆ ▇ █", b, " "); o=""
       for (i=1;i<=nd;i++) { if (s[i]>0) { l=int(s[i]/mx*7+0.5)+1; o=o b[l] } else o=o "·" }
       print o }' "$f")
@@ -31,7 +31,7 @@ series_wallet_month() { # wallet_id month -> SPK SMIN SMAX
   SPK=""; SMIN=0; SMAX=0
   read -r SPK SMIN SMAX < <(awk -F'\t' -v w="$1" -v m="$2" -v nd=$((10#$nd)) '
     FILENAME==ARGV[1] { if ($1==w) { bal=$3; od=$4; ok=1 } next }
-    ok && $7==w && $2>=od { d=$5; if ($4=="E"||$4=="TO") d=-d; mo=substr($2,1,7)
+    ok && $7==w && $2>=od && $10 !~ /^[0-9]+$/ { d=$5; if ($4=="E"||$4=="TO") d=-d; mo=substr($2,1,7)
       if (mo<m) start+=d; else if (mo==m) day[substr($2,9,2)+0]+=d }
     END { cur=bal+start; split("▁ ▂ ▃ ▄ ▅ ▆ ▇ █", b, " "); mn=cur; mx=cur
       for (i=1;i<=nd;i++) { cur+=day[i]; v[i]=cur; if (cur<mn) mn=cur; if (cur>mx) mx=cur }
@@ -46,7 +46,7 @@ series_wallet_year() { # wallet_id month -> SPK SMIN SMAX
   SPK=""; SMIN=0; SMAX=0
   read -r SPK SMIN SMAX < <(awk -F'\t' -v w="$1" -v m="$2" '
     FILENAME==ARGV[1] { if ($1==w) { bal=$3; od=$4; ok=1 } next }
-    ok && $7==w && $2>=od { d=$5; if ($4=="E"||$4=="TO") d=-d; s[substr($2,1,7)]+=d }
+    ok && $7==w && $2>=od && $10 !~ /^[0-9]+$/ { d=$5; if ($4=="E"||$4=="TO") d=-d; s[substr($2,1,7)]+=d }
     END {
       y=substr(m,1,4)+0; mo=substr(m,6,2)+0; m0=mo-11; y0=y
       while (m0<1) { m0+=12; y0-- }

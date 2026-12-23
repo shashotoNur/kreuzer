@@ -81,8 +81,8 @@ smoke() {
   printf '1\t2026-11-03\t-\tE\t1250\t2\t1\t-\tlunch\n' >"$BATS_TEST_TMPDIR/data/2026-11.tsv"
   run "$KZ" export 2026-11
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = "date,time,type,amount,category,wallet,note" ]
-  [ "${lines[1]}" = '03/11/2026,,expense,-12.50,"DELETED","DELETED","lunch"' ]
+  [ "${lines[0]}" = "date,time,type,amount,category,wallet,note,id,parent_id" ]
+  [ "${lines[1]}" = '03/11/2026,,expense,-12.50,"DELETED","DELETED","lunch",1,' ]
 }
 
 @test "single-file build runs and matches the tree" {

@@ -30,6 +30,8 @@ All files are UTF-8, tab-separated, one record per line, under the data director
 | 9 | note, `-` when empty |
 | 10 | parent id, `-` for top-level entries |
 
+**Sub-entries:** `parent_id` names another row in the same file. A child has the same kind (`I` or `E`), date and wallet as its parent, and the children of a row sum to at most its amount. Children are not counted in balances, totals, quotas or the budget.
+
 A transfer is a `TO` row, a `TI` row, and optionally an `E` row for the fee (in the `Transfer fees` category). All share the transfer id in column 8. Transfers never count as income or expense.
 
 ## Format version

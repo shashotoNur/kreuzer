@@ -5,6 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 ## [Unreleased]
 
 - Data format 2 with a parent_id column, automatic migration with a backup, and kreuzer verify.
+- Sub-entries (CLI only for now), service layer, kreuzer tx|category|wallet|budget|trash commands, export gains id and parent_id columns.
 
 ## [0.3.0]
 

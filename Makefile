@@ -46,6 +46,7 @@ install:
 > install -Dm644 docs/architecture.md "$(DOCDIR)/architecture.md"
 > install -Dm644 docs/data-format.md "$(DOCDIR)/data-format.md"
 > install -Dm644 docs/keybindings.md "$(DOCDIR)/keybindings.md"
+> install -Dm644 docs/cli.md $(DESTDIR)$(DOCDIR)/cli.md
 
 uninstall:
 > rm -f "$(BINDIR)/$(NAME)" "$(MANDIR)/$(NAME).1"

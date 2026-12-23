@@ -12,7 +12,7 @@
 # tx_load output rows (what the screens consume):
 #   id, "date time", kind, cents, category, wallet, note, transfer_id, category_id, wallet_id
 
-tx_filter_clear() { F_FROM=; F_TO=; F_MIN=; F_MAX=; F_TEXT=; F_RE=0; }
+tx_filter_clear() { F_FROM=; F_TO=; F_MIN=; F_MAX=; F_TEXT=; F_RE=0; F_CHILDREN=0; }
 
 # Query syntax: free words plus from:DD/MM/YYYY to:DD/MM/YYYY min:12.50 max:99.
 # A word wrapped in slashes (/rent|food/) switches to regular-expression matching.
@@ -47,7 +47,7 @@ tx_load() {
   esac
   ((TXREV)) && skey+="r"
   mapfile -t TX < <(TXT="$F_TEXT" awk -F'\t' -v OFS='\t' -v from="$F_FROM" -v to="$F_TO" \
-    -v mn="$F_MIN" -v mx="$F_MAX" -v re="$F_RE" -v cf="$CATS" -v wf="$WALS" '
+    -v mn="$F_MIN" -v mx="$F_MAX" -v re="$F_RE" -v inc="${F_CHILDREN:-0}" -v cf="$CATS" -v wf="$WALS" '
     BEGIN {
       while ((getline l < cf) > 0) { split(l, a, "\t"); cn[a[1]] = a[3] }
       while ((getline l < wf) > 0) { split(l, a, "\t"); wn[a[1]] = a[2] }
@@ -55,6 +55,7 @@ tx_load() {
     }
     {
       if ($1 == "") next
+      if ($10 ~ /^[0-9]+$/ && inc != 1) next
       c = ($6 == "-") ? "Transfer" : (($6 in cn) ? cn[$6] : "DELETED")
       w = ($7 in wn) ? wn[$7] : "DELETED"
       if (from != "" && $2 < from) next
@@ -65,7 +66,8 @@ tx_load() {
         h = tolower(c " " w " " (($9 == "-") ? "" : $9))
         if (re == 1) { if (h !~ txt) next } else if (index(h, txt) == 0) next
       }
-      print $1, $2 " " $3, $4, $5, c, w, $9, $8, $6, $7
+      if (inc == 1) print $1, $2 " " $3, $4, $5, c, w, $9, $8, $6, $7, $10
+      else print $1, $2 " " $3, $4, $5, c, w, $9, $8, $6, $7
     }' "$@" | sort -t$'\t' -k"$skey" -k1,1n)
 }
 
@@ -79,15 +81,62 @@ tx_load_month() {
 # Values arrive validated. Empty time and note must be passed as "-", because
 # `read` with a tab separator collapses empty fields and shifts later columns.
 # The last column is the parent id ("-" for top-level entries); the rules that
-# guard it live in the service layer.
+# guard it live in domain/service.sh.
 
-# tx_save ID OLD_DATE DATE TIME KIND CENTS CATEGORY WALLET NOTE
+# tx_save ID OLD_DATE DATE TIME KIND CENTS CATEGORY WALLET NOTE [PARENT]
 # An empty ID creates a row. Editing removes the old row, then appends the new
 # one, so a changed date moves the entry to the right month file for free.
 tx_save() {
   local id=$1
   if [[ -n $id ]]; then store_row_remove "$DATA/${2:0:7}.tsv" "$id"; else store_next_id; id=$NID; fi
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t-\t%s\t-\n' "$id" "$3" "$4" "$5" "$6" "$7" "$8" "$9" >>"$DATA/${3:0:7}.tsv"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t-\t%s\t%s\n' "$id" "$3" "$4" "$5" "$6" "$7" "$8" "$9" "${10:--}" >>"$DATA/${3:0:7}.tsv"
+}
+
+# tx_find ID -> TF_FILE and TF (the 10 fields of the row). Status 1 if unknown.
+tx_find() {
+  local out
+  local -a mf
+  TF=(); TF_FILE=""
+  mapfile -t mf < <(store_months)
+  ((${#mf[@]})) || return 1
+  out=$(awk -F'\t' -v id="$1" '$1==id { print FILENAME "\t" $0; exit }' "${mf[@]}")
+  [[ -n $out ]] || return 1
+  TF_FILE=${out%%$'\t'*}
+  IFS=$'\t' read -ra TF <<<"${out#*$'\t'}"
+}
+
+# tx_children_sum FILE PARENT_ID [EXCLUDE_ID] -> TC_N TC_SUM (direct children)
+tx_children_sum() {
+  read -r TC_N TC_SUM < <(awk -F'\t' -v p="$2" -v x="${3:-}" '$10==p && $1!=x { n++; s += $5 } END { print n + 0, s + 0 }' "$1")
+}
+
+# tx_subtree_ids FILE ID : the id and all its descendants, space separated.
+# Fixed-point loop instead of recursion: depth is unlimited and rows are few.
+tx_subtree_ids() {
+  awk -F'\t' -v root="$2" '
+    { par[$1] = $10 }
+    END {
+      s[root] = 1
+      do { ch = 0; for (i in par) if (!(i in s) && (par[i] in s)) { s[i] = 1; ch = 1 } } while (ch)
+      for (i in s) if (i in par) printf "%s ", i
+      print ""
+    }' "$1"
+}
+
+# tx_move_descendants FILE ID NEW_DATE NEW_WALLET : give every descendant (not the
+# root itself) the new date and wallet, moving rows to another month file when
+# the month changed. Append first, remove second: a crash leaves duplicate ids
+# that verify reports, never lost rows.
+tx_move_descendants() {
+  local f=$1 ids new="$DATA/${3:0:7}.tsv"
+  local pre='BEGIN { n = split(ids, a, " "); for (i = 1; i <= n; i++) if (a[i] != root) s[a[i]] = 1 }'
+  ids=$(tx_subtree_ids "$f" "$2")
+  if [[ $new == "$f" ]]; then
+    awk -F'\t' -v OFS='\t' -v ids="$ids" -v root="$2" -v d="$3" -v w="$4" "$pre"' $1 in s { $2 = d; $7 = w } 1' "$f" | store_atomic "$f"
+    return 0
+  fi
+  awk -F'\t' -v OFS='\t' -v ids="$ids" -v root="$2" -v d="$3" -v w="$4" "$pre"' $1 in s { $2 = d; $7 = w; print }' "$f" >>"$new"
+  awk -F'\t' -v ids="$ids" -v root="$2" "$pre"' !($1 in s)' "$f" | store_atomic "$f"
 }
 
 # tx_save_transfer TID OLD_DATE DATE TIME AMOUNT FROM TO FEE NOTE -> FEEC

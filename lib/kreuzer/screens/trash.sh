@@ -72,7 +72,9 @@ screen_trash_act() {
   local row=${ROWS_DATA[SEL]:-}
   [[ $SCREEN == trash ]] || { canvas_flash "$C_WARN" "Open the Trash screen first"; draw; return 0; }
   case $1 in
-    restore) [[ -n $row ]] || return 0; trash_restore "$row"; canvas_flash "$C_OK" "Restored." ;;
+    restore) [[ -n $row ]] || return 0
+      if svc_trash_restore "${row%%$'\t'*}"; then canvas_flash "$C_OK" "Restored."
+      else canvas_flash "$C_BAD" "$SVC_ERR"; draw; return 0; fi ;;
     purge) [[ -n $row ]] || return 0
       widget_confirm "Delete this item forever?" || { draw; return 0; }
       trash_purge "$row"; canvas_flash "$C_OK" "Deleted forever." ;;

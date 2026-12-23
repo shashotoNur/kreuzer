@@ -29,6 +29,9 @@ Without a command it starts the interactive interface. Press **?** inside it for
 **verify**
 :   Check the data files for consistency (ids, amounts, transfers, sub-entry rules) without changing them. Exit status 1 when a problem is found.
 
+**tx**, **category**, **wallet**, **budget**, **trash** *verb* [*options*]
+:   Manage data from the command line. See /usr/share/doc/kreuzer/cli.md.
+
 **\--dump-keys**
 :   Print the key bindings in effect, in configuration file syntax.
 

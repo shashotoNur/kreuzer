@@ -20,7 +20,7 @@ balances_load() {
   local -a mf; mapfile -t mf < <(store_months)
   mapfile -t WB < <(awk -F'\t' -v OFS='\t' '
     FILENAME==ARGV[1] { if ($1=="") next; name[$1]=$2; bal[$1]=$3; od[$1]=$4; lo[$1]=$5; up[$1]=$6; so[$1]=$7; next }
-    { w=$7; if (!(w in name)) next; if ($2 < od[w]) next; d=$5; if ($4=="E"||$4=="TO") d=-d; bal[w]+=d }
+    { if ($10 ~ /^[0-9]+$/) next; w=$7; if (!(w in name)) next; if ($2 < od[w]) next; d=$5; if ($4=="E"||$4=="TO") d=-d; bal[w]+=d }
     END { for (w in name) print so[w], w, name[w], bal[w], lo[w], up[w] }' "$WALS" "${mf[@]}" |
     sort -t$'\t' -k1,1n -k2,2n | cut -f2-)
   NW=0; WMAX=1

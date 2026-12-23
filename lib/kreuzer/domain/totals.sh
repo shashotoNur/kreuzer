@@ -18,7 +18,7 @@ totals_load_categories() { # month -> CS
   mapfile -t CS < <(awk -F'\t' -v OFS='\t' -v m="$1" '
     FILENAME==ARGV[1] { if ($1=="") next; kind[$1]=$2; nm[$1]=$3; so[$1]=$4; next }
     FILENAME==ARGV[2] { if ($1<=m && (!($2 in qe) || $1>=qe[$2])) { qe[$2]=$1; q[$2]=$3 } next }
-    ($4=="I" || $4=="E") { s[$6]+=$5 }
+    ($4=="I" || $4=="E") && $10 !~ /^[0-9]+$/ { s[$6]+=$5 }
     END { for (c in kind) print so[c], c, kind[c], nm[c], s[c]+0, q[c]+0 }' "$CATS" "$QUOTAS" "$f" |
     sort -t$'\t' -k1,1n -k2,2n | cut -f2-)
 }
@@ -26,7 +26,7 @@ totals_load_categories() { # month -> CS
 totals_month() { # month -> INC EXP
   local f="$DATA/$1.tsv"; INC=0; EXP=0
   [[ -f $f ]] || return 0
-  read -r INC EXP < <(awk -F'\t' '$4=="I"{i+=$5} $4=="E"{e+=$5} END{print i+0, e+0}' "$f")
+  read -r INC EXP < <(awk -F'\t' '$4=="I" && $10 !~ /^[0-9]+$/ {i+=$5} $4=="E" && $10 !~ /^[0-9]+$/ {e+=$5} END{print i+0, e+0}' "$f")
 }
 
 # totals_quota_sum ARRAYNAME -> QS : total of expense quotas in a CS-shaped array.

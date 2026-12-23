@@ -6,12 +6,12 @@
 # Depends on : ui/form.sh, domain/alerts.sh, data/transactions.sh, viz/entry.sh
 # Provides   : entry_form entry_preview entry_pick_wallet entry_pick_categories
 #              entry_pick_income entry_pick_expense entry_default_date entry_save_done
-# Globals    : FKIND OLD_M OLD_AMT OLD_WAL LASTW
+# Globals    : FKIND OLD_M OLD_AMT OLD_WAL OLD_ID LASTW
 #
 # Forms never reload data themselves: after a write they call entry_save_done,
 # which goes through refresh so charts and caches stay consistent.
 
-FKIND=""; OLD_M=""; OLD_AMT=0; OLD_WAL=""; LASTW=""
+FKIND=""; OLD_M=""; OLD_AMT=0; OLD_WAL=""; OLD_ID=""; LASTW=""
 
 # Pickers fill PICK with "id<TAB>label". Passed to form_field as pick:FN.
 entry_pick_wallet() {
@@ -77,7 +77,7 @@ entry_form() {
   ((${#WB[@]})) || { canvas_flash "$C_WARN" "Create a wallet first (screen 5)"; draw; return 0; }
   if [[ -n $row ]]; then IFS=$'\t' read -r id dt k cents cat wal note tr cid wid <<<"$row"; kind=$k; fi
   category_has_kind "$kind" || { canvas_flash "$C_WARN" "Create a category of this type first (screen 4)"; draw; return 0; }
-  FKIND=$kind; OLD_M=""; OLD_AMT=0; OLD_WAL=""
+  FKIND=$kind; OLD_M=""; OLD_AMT=0; OLD_WAL=""; OLD_ID=""
   if [[ $kind == I ]]; then ttl="Add income"; pk=entry_pick_income; vz=viz_entry_income
   else ttl="Add expense"; pk=entry_pick_expense; vz=viz_entry_expense; fi
   entry_default_date; vd=$DMY
@@ -92,9 +92,9 @@ entry_form() {
     # A DELETED category or wallet must be chosen again; there is nothing to keep.
     vc=$cat; vcid=$cid; [[ $cat == DELETED ]] && { vc=""; vcid=""; }
     vw=$wal; vwid=$wid; [[ $wal == DELETED ]] && { vw=""; vwid=""; }
-    OLD_M=${od:0:7}; OLD_AMT=$cents; OLD_WAL=$wid
+    OLD_M=${od:0:7}; OLD_AMT=$cents; OLD_WAL=$wid; OLD_ID=$id
   fi
-  form_begin "$ttl" entry_preview "" "$vz"
+  form_begin "$ttl" entry_preview entry_validate "$vz"
   form_field Amount money "$va" "Amount, for example 12.50"
   form_field Category "pick:$pk" "$vc" "Enter to choose, type a letter to jump" "$vcid"
   form_field Wallet "pick:entry_pick_wallet" "$vw" "Enter to choose" "$vwid"
@@ -106,9 +106,24 @@ entry_form() {
     date_parse "${FV[3]}"; d=$PD
     t=${FV[4]}; [[ -n $t ]] || t=-
     nt=${FV[5]//$'\t'/ }; [[ -n $nt ]] || nt=-
-    tx_save "$id" "$od" "$d" "$t" "$kind" "$cents" "${FID[1]}" "${FID[2]}" "$nt"
+    if [[ -n $id ]]; then
+      svc_tx_edit "$id" "$cents" "${FID[1]}" "${FID[2]}" "$d" "$t" "$nt" "" ||
+        { canvas_flash "$C_BAD" "Not saved: $SVC_ERR"; draw; return 0; }
+    else tx_save "" "" "$d" "$t" "$kind" "$cents" "${FID[1]}" "${FID[2]}" "$nt"; fi
     LASTW=${FID[2]}
     alerts_check "${d:0:7}" "${FID[1]}" "${FID[2]}" "" "$kind"
     entry_save_done "$d"
   else draw; fi
+}
+
+# Form-level check for edits, so a refusal (for example an amount below the
+# sub-entries' total) shows up on [ Save ] and the typed values are kept.
+entry_validate() {
+  local c d rc=0
+  [[ -n $OLD_ID ]] || return 0
+  money_parse "${FV[0]}"; c=$PM; date_parse "${FV[3]}"; d=$PD
+  SVC_DRY=1
+  svc_tx_edit "$OLD_ID" "$c" "${FID[1]}" "${FID[2]}" "$d" "${FV[4]:--}" "" "" || { FERR=$SVC_ERR; rc=1; }
+  SVC_DRY=0
+  return $rc
 }

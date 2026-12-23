@@ -27,6 +27,10 @@ flowchart TD
 
 Load order is the `KREUZER_MODULES` array in `main.sh`. Function bodies are resolved at call time, so only top-level declarations (arrays, constants) depend on it.
 
+## **Service layer**
+
+`domain/service.sh` holds the application rules and is the single entry point for operations that change data. Service functions return a status and set `SVC_ERR` on failure. They never print output or prompt for input. The service layer is used by both the CLI and `entry_validate`, keeping validation and business rules consistent across interfaces. Forms and CLI commands must not bypass the service layer or write directly to data files around it.
+
 ## Conventions
 
 - **Names.** Functions are `module_verb` with plain underscores, for example `money_format` or `store_atomic`. Screen hooks are `screen_<name>_<hook>`. Forms end in `_form`. Constants and globals are uppercase.

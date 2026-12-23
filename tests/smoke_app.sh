@@ -57,9 +57,9 @@ SCREEN=transactions; action_sort
 check "action_sort cycles" "$TXSORT" amount
 
 exp=$(cli_export 2026-11)
-check "export header" "${exp%%$'\n'*}" "date,time,type,amount,category,wallet,note"
-check "export expense row" "$(sed -n 2p <<<"$exp")" '03/11/2026,,expense,-12.50,"Food","Cash","lunch"'
-check "export income row" "$(sed -n 3p <<<"$exp")" '01/11/2026,,income,3000.00,"Salary","Cash",""'
+check "export header" "${exp%%$'\n'*}" "date,time,type,amount,category,wallet,note,id,parent_id"
+check "export expense row" "$(sed -n 2p <<<"$exp")" '03/11/2026,,expense,-12.50,"Food","Cash","lunch",4,'
+check "export income row" "$(sed -n 3p <<<"$exp")" '01/11/2026,,income,3000.00,"Salary","Cash","",5,'
 err=$( (cli_export bad) 2>&1 )
 [[ $err == *"month must look like"* ]] && r=yes || r=no
 check "export rejects bad month" "$r" yes

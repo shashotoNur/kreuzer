@@ -16,6 +16,15 @@ Usage: $APP [command]
   export [YYYY-MM]   print a month as CSV
   backup             create a .tar.gz of the data directory next to it
   verify             check the data files for consistency
+    tx|category|wallet|budget|trash <verb> [options]
+                     manage data without the interface:
+                       tx        add transfer list show edit delete
+                       category  list add rename set-quota delete
+                       wallet    list add edit delete
+                       budget    show set
+                       trash     list restore purge empty
+                     options: -a amount, -c category, -w wallet, -d date, -t time,
+                     -n note, -p parent, -m month, -f format (table or tsv), -y yes
   --dump-keys        print the key bindings in effect
   --check            check dependencies and show paths
   -V, --version      print the version
