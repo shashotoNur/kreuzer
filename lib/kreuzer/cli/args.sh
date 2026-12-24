@@ -83,13 +83,56 @@ cli_month() { # --month or the current month -> CLI_MONTH
 
 # Plain decimals for tsv (machine readable), currency format for tables.
 cli_money_out() { # cents -> CLI_AMT
-  if [[ ${OPT[format]:-table} == tsv ]]; then money_plain "$1"; CLI_AMT=$PL; else money_format "$1"; CLI_AMT=$M; fi
+  if [[ ${OPT[format]:-table} != table ]]; then money_plain "$1"; CLI_AMT=$PL; else money_format "$1"; CLI_AMT=$M; fi
 }
 
-# Reads TSV on stdin, first line is the header.
+# Reads TSV on stdin, first line is the header. tsv passes it through, json and
+# table reformat it.
 cli_emit() {
-  if [[ ${OPT[format]:-table} == tsv ]]; then cat; return 0; fi
+  case ${OPT[format]:-table} in
+    tsv) cat; return 0 ;;
+    json) cli_emit_json; return 0 ;;
+  esac
   awk -F'\t' '
     { for (i = 1; i <= NF; i++) { r[NR, i] = $i; if (length($i) > w[i]) w[i] = length($i) } if (NF > nf) nf = NF }
     END { for (n = 1; n <= NR; n++) { line = ""; for (i = 1; i <= nf; i++) line = line sprintf("%-" w[i] "s  ", r[n, i]); sub(/ +$/, "", line); print line } }'
+}
+
+# TSV with a header to JSON. A "field/value" header (budget show) becomes one
+# object, anything else an array of objects. Strings are escaped by looking
+# each character up in a table, which avoids gsub's backslash rules; text
+# without special characters skips the loop. "-" is the data files' "no value",
+# so it becomes null. Non-ASCII text passes through as UTF-8, which JSON allows.
+cli_emit_json() {
+  awk -F'\t' '
+    BEGIN {
+      for (i = 1; i < 32; i++) esc[sprintf("%c", i)] = sprintf("\\u%04x", i)
+      esc[sprintf("%c", 8)] = "\\b"; esc[sprintf("%c", 9)] = "\\t"; esc[sprintf("%c", 10)] = "\\n"
+      esc[sprintf("%c", 12)] = "\\f"; esc[sprintf("%c", 13)] = "\\r"
+      esc["\\"] = "\\\\"; esc["\""] = "\\\""
+    }
+    function jstr(s,   i, c, o) {
+      if (s !~ /[\\"\001-\037]/) return "\"" s "\""
+      o = ""
+      for (i = 1; i <= length(s); i++) { c = substr(s, i, 1); o = o ((c in esc) ? esc[c] : c) }
+      return "\"" o "\""
+    }
+    function jval(key, v) {
+      if (v == "-") return "null"
+      if (key ~ /^(id|amount|quota|spent|balance|lower|upper|parent|budget|income|unused|over)$/ && v ~ /^-?[0-9]+(\.[0-9]+)?$/) return v
+      return jstr(v)
+    }
+    NR == 1 {
+      nf = NF; for (i = 1; i <= NF; i++) key[i] = $i
+      kv = (NF == 2 && $1 == "field" && $2 == "value")
+      if (!kv) printf "["
+      next
+    }
+    kv { body = body (kc++ ? "," : "") jstr($1) ":" jval($1, $2); next }
+    {
+      line = ""
+      for (i = 1; i <= nf; i++) line = line (i > 1 ? "," : "") jstr(key[i]) ":" jval(key[i], $i)
+      printf "%s\n  {%s}", (cnt++ ? "," : ""), line
+    }
+    END { if (kv) print "{" body "}"; else print (cnt ? "\n]" : "]") }'
 }

@@ -32,6 +32,9 @@ Without a command it starts the interactive interface. Press **?** inside it for
 **tx**, **category**, **wallet**, **budget**, **trash** *verb* [*options*]
 :   Manage data from the command line. See /usr/share/doc/kreuzer/cli.md.
 
+**completion** *shell*
+:   Print the completion script for **bash**, **zsh** or **fish**.
+
 **\--dump-keys**
 :   Print the key bindings in effect, in configuration file syntax.
 

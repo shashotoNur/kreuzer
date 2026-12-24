@@ -76,7 +76,7 @@ cli_tx_list() {
       d=${dt%% *}; t=${dt#* }
       sg=$cents; [[ $kind == E || $kind == TO ]] && sg=$((-cents))
       cli_money_out "$sg"
-      [[ ${OPT[format]:-table} == tsv ]] || d="${d:8:2}/${d:5:2}/${d:0:4}"
+      [[ ${OPT[format]:-table} != table ]] || d="${d:8:2}/${d:5:2}/${d:0:4}"
       printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$d" "$t" "$kind" "$CLI_AMT" "$cat" "$wal" "${par:--}" "$note"
     done
   } | cli_emit

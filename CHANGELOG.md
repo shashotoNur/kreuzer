@@ -4,8 +4,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
-- Data format 2 with a parent_id column, automatic migration with a backup, and kreuzer verify.
-- Sub-entries (CLI only for now), service layer, kreuzer tx|category|wallet|budget|trash commands, export gains id and parent_id columns.
+## [0.4.0]
+
+### Added
+- Command line for transactions, categories, wallets, budget and trash, with table, TSV and JSON output (`docs/cli.md`).
+- Sub-entries: an entry can have children that add up to at most its amount (CLI for now). Deleting a parent trashes its children, restoring a child restores its ancestors.
+- `kreuzer verify`, a read-only consistency check of the data files.
+- Completions for bash, zsh and fish, including category and wallet names.
+- Export has `id` and `parent_id` columns.
+
+### Changed
+- Data format 2 (a `parent_id` column). The first start converts existing data and writes a backup tarball next to the data directory. Older versions cannot read format 2.
 
 ## [0.3.0]
 

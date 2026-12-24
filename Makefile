@@ -9,6 +9,9 @@ LIBDIR  := $(DESTDIR)$(PREFIX)/lib/$(NAME)
 MANDIR  := $(DESTDIR)$(PREFIX)/share/man/man1
 DOCDIR  := $(DESTDIR)$(PREFIX)/share/doc/$(NAME)
 SOURCES := bin/$(NAME) $(shell find lib tools -name '*.sh' | sort)
+BASHCOMP := $(DESTDIR)$(PREFIX)/share/bash-completion/completions
+ZSHCOMP  := $(DESTDIR)$(PREFIX)/share/zsh/site-functions
+FISHCOMP := $(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d
 
 SHELL := bash
 # Recipes start with '>' instead of a tab: editors and copy-paste silently turn
@@ -42,14 +45,15 @@ install:
 > install -Dm755 bin/$(NAME) "$(BINDIR)/$(NAME)"
 > cd lib/$(NAME) && find . -name '*.sh' -exec install -Dm644 {} "$(LIBDIR)/{}" \;
 > if [ -f man/$(NAME).1 ]; then install -Dm644 man/$(NAME).1 "$(MANDIR)/$(NAME).1"; fi
-> install -Dm644 README.md "$(DOCDIR)/README.md"
-> install -Dm644 docs/architecture.md "$(DOCDIR)/architecture.md"
-> install -Dm644 docs/data-format.md "$(DOCDIR)/data-format.md"
-> install -Dm644 docs/keybindings.md "$(DOCDIR)/keybindings.md"
-> install -Dm644 docs/cli.md $(DESTDIR)$(DOCDIR)/cli.md
+> for f in README.md docs/architecture.md docs/data-format.md docs/keybindings.md docs/cli.md; do install -Dm644 "$$f" "$(DOCDIR)/$${f##*/}"; done
+> install -d "$(BASHCOMP)" "$(ZSHCOMP)" "$(FISHCOMP)"
+> bin/$(NAME) completion bash > "$(BASHCOMP)/$(NAME)"
+> bin/$(NAME) completion zsh > "$(ZSHCOMP)/_$(NAME)"
+> bin/$(NAME) completion fish > "$(FISHCOMP)/$(NAME).fish"
+> chmod 644 "$(BASHCOMP)/$(NAME)" "$(ZSHCOMP)/_$(NAME)" "$(FISHCOMP)/$(NAME).fish"
 
 uninstall:
-> rm -f "$(BINDIR)/$(NAME)" "$(MANDIR)/$(NAME).1"
+> rm -f "$(BINDIR)/$(NAME)" "$(MANDIR)/$(NAME).1" "$(BASHCOMP)/$(NAME)" "$(ZSHCOMP)/_$(NAME)" "$(FISHCOMP)/$(NAME).fish"
 > rm -rf "$(LIBDIR)" "$(DOCDIR)"
 
 clean:

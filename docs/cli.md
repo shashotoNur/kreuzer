@@ -11,8 +11,18 @@ Reading verbs (`list`, `show`) work while the interface is open. Writing verbs n
 | `budget` | `show`, `set AMOUNT` |
 | `trash` | `list`, `restore ID`, `purge ID`, `empty` |
 
-Options, anywhere on the line: `-a/--amount`, `-c/--category`, `-w/--wallet`, `-d/--date` (DD/MM/YYYY, DD/MM, YYYY-MM-DD, `today`), `-t/--time` (HH:MM, `now`, `none`), `-n/--note`, `-p/--parent` (id or `none`), `-m/--month`, `-f/--format` (`table` or `tsv`), `-y/--yes`, `-i/--income`, `-e/--expense`, `--children`, `--since`, `--until`, `--min`, `--max`, `--text`, `--from-wallet`, `--to-wallet`, `--fee`, `--name`, `--open`, `--open-date`, `--lower`, `--upper`. Use `--lower=-5` or `--` for values that start with a dash.
+Options, anywhere on the line: `-a/--amount`, `-c/--category`, `-w/--wallet`, `-d/--date` (DD/MM/YYYY, DD/MM, YYYY-MM-DD, `today`), `-t/--time` (HH:MM, `now`, `none`), `-n/--note`, `-p/--parent` (id or `none`), `-m/--month`, `-f/--format` (table, tsv or json), `-y/--yes`, `-i/--income`, `-e/--expense`, `--children`, `--since`, `--until`, `--min`, `--max`, `--text`, `--from-wallet`, `--to-wallet`, `--fee`, `--name`, `--open`, `--open-date`, `--lower`, `--upper`. Use `--lower=-5` or `--` for values that start with a dash.
+
 A category or wallet is given by id or exact name. Destructive actions and changes to an existing quota or budget ask for confirmation, or need `--yes` when there is no terminal.
 
 ## Sub-entries
+
 `tx add -p ID` adds a sub-entry. It has the kind, date and wallet of its parent. The sub-entries of an entry add up to at most its amount. Only top-level entries count toward balances, totals, quotas and the budget. Deleting an entry moves its sub-entries to the trash with it. Restoring a sub-entry restores its ancestors too.
+
+## JSON
+
+`--format json` prints an array of objects (or one object for `budget show`). Amounts, ids and bounds are numbers, dates are ISO (`2026-11-03`), and missing values are `null`. `tx show` has no JSON form.
+
+## Completion
+
+`kreuzer completion bash|zsh|fish` prints a completion script. `make install` installs them to the standard locations. For a manual setup: `kreuzer completion bash > ~/.local/share/bash-completion/completions/kreuzer`, `kreuzer completion zsh > ~/.zfunc/_kreuzer` (with `~/.zfunc` in `fpath`), or `kreuzer completion fish > ~/.config/fish/completions/kreuzer.fish`. Names are completed from your data: categories, wallets, trash ids, and the transaction ids of the current month.

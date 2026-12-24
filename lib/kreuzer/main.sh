@@ -15,7 +15,7 @@ shopt -s globasciiranges
 umask 077
 
 APP="kreuzer"
-VERSION="0.3.0"
+VERSION="0.4.0"
 
 if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
   echo "$APP needs bash 4.4 or newer" >&2; exit 1
@@ -38,7 +38,7 @@ KREUZER_MODULES=(
   screens/wallets screens/budget screens/search screens/trash
   forms/entry forms/transfer forms/category forms/wallet forms/budget forms/settings
   app/actions
-  cli/help cli/setup cli/export cli/backup cli/check cli/verify cli/args cli/tx cli/entities cli/dispatch
+  cli/help cli/setup cli/export cli/backup cli/check cli/verify cli/args cli/tx cli/entities cli/dispatch cli/complete cli/completion
 )
 
 # Must stay at top level: inside a function, `declare` in the modules would
@@ -64,11 +64,13 @@ main() {
   case $cmd in
     -h | --help) cli_usage; return 0 ;;
     -V | --version) echo "$APP $VERSION"; return 0 ;;
+    completion) cli_completion "${2:-}"; return $? ;;
   esac
   config_load
   case $cmd in
     --dump-keys) keys_dump; return 0 ;;
     --check) cli_check; return 0 ;;
+    __complete) shift; config_apply; store_set_paths; cli_complete "$@" 2>/dev/null; return 0 ;;
   esac
   deps_check
   [[ -f $CONF_FILE ]] || cli_first_run

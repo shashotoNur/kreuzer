@@ -10,6 +10,7 @@ A terminal tracker for income, expenses and budgets. Full-screen, keyboard drive
 - Pie charts for income and expenses per month and per day, quota and budget bars, and wallet sparklines. Entry forms show live previews.
 - Trash for everything you remove, with restore and permanent delete. Orphaned transactions show `DELETED` until their category or wallet is restored.
 - Search across all months, sortable lists, manual reordering, configurable key bindings.
+- Command line for every record type, with table, TSV and JSON output, and shell completions.
 
 ## Requirements
 
@@ -40,11 +41,14 @@ make dist && install -Dm755 dist/kreuzer ~/.local/bin/kreuzer
 ## Usage
 
 ```text
-kreuzer                start the interface
-kreuzer export [YYYY-MM]   print a month as CSV
-kreuzer backup             write a .tar.gz of the data directory
-kreuzer --dump-keys        print the active key bindings
-kreuzer --check            check dependencies and show paths
+kreuzer                         start the interface
+kreuzer export [YYYY-MM]        print a month as CSV
+kreuzer backup                  write a .tar.gz of the data directory
+kreuzer --dump-keys             print the active key bindings
+kreuzer --check                 check dependencies and show paths
+kreuzer tx|category|wallet|budget|trash ...
+                                change data without the interface (docs/cli.md)
+kreuzer completion bash|zsh|fish
 ```
 
 Press `?` inside the app for the key list. The screens are numbered 1 to 8 (dashboard, transactions, daily, categories, wallets, budget, search, trash). `i`, `x` and `t` add an income, expense or transfer from anywhere. See [docs/keybindings.md](docs/keybindings.md).
