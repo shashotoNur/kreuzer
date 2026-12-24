@@ -25,6 +25,7 @@ screen_trash_row() {
     W) lab=Wallet; desc=$f2 ;;
     *) lab=$kind; desc="" ;;
   esac
+  [[ $kind == T && $f10 =~ ^[0-9]+$ ]] && desc+=" (sub-entry)"
   RR2=""
   if ((RH == 2)); then
     RR="${C_DIM}$d${RST} ${C_ACC}$lab${RST}"

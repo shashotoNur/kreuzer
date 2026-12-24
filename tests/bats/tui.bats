@@ -201,3 +201,34 @@ teardown() { kz_tmux kill-server 2>/dev/null || true; }
   kz_keys u
   kz_wait_re "Amount +-"
 }
+
+# seed_tree : parent 5 (100.00) with children 6 (60.00) and 7 (40.00), this month.
+seed_tree() {
+  local ym; ym=$(date +%Y-%m)
+  mkdir -p "$BATS_TEST_TMPDIR/data"
+  printf '5\t%s-03\t-\tE\t10000\t2\t1\t-\tdinner\t-\n6\t%s-03\t-\tE\t6000\t2\t1\t-\tpizza\t5\n7\t%s-03\t-\tE\t1000\t2\t1\t-\tdrinks\t5\n' \
+    "$ym" "$ym" "$ym" >"$BATS_TEST_TMPDIR/data/$ym.tsv"
+}
+
+@test "sub-entries start collapsed, expand with o, and never change the totals" {
+  seed_tree
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys 2; kz_wait "Transactions - "
+  kz_wait "[2] dinner"
+  [[ $(kz_screen) != *pizza* ]]
+  kz_keys o; kz_wait "pizza"; kz_wait "drinks"; kz_wait "└"
+  kz_keys 1; kz_wait '-$100.00'
+  [[ $(kz_screen) != *'$160.00'* ]]
+}
+
+@test "A opens the sub-entry form with the room left in the parent" {
+  seed_tree
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys 2; kz_wait "[2] dinner"
+  kz_keys A; kz_wait "Add sub-entry to dinner"
+  kz_wait "Left in dinner"
+  kz_keys Enter; kz_keys -l 10; kz_keys Enter
+  kz_wait '→ $20.00'
+}

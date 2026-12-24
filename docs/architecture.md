@@ -46,6 +46,8 @@ Load order is the `KREUZER_MODULES` array in `main.sh`. Function bodies are reso
 
 `refresh` bumps `DVER`. Every chart cache key includes it, so a reload invalidates all caches without any bookkeeping. Call `refresh` after any write and the charts are current.
 
+**Transaction trees:** Transaction lists show a tree. `screen_tx_tree` fills `ROWS_DATA` with plain 10-field rows in tree order. The parallel arrays `ROWS_DEPTH`, `ROWS_NCH`, `ROWS_DIM` and `ROWS_PAR` carry the tree information, so code that reads a row remains unchanged. `TX` holds top-level rows only, because children are part of their parent's amount.
+
 **Scrolling:** `CVIEW=1` makes `canvas_put` and `canvas_highlight` subtract `VSCROLL` and drop rows outside the body. Forms and the full-screen chart view draw on a logical page that is taller than the window. Lists scroll by selection (`TOPROW`). Popups clip or scroll themselves. Breakpoints (`term_layout`): 120 and up shows charts beside the list, under 80 a tab bar replaces the sidebar, under 50 items become two-line cards (`RH=2`).
 
 Popups (help, picker, alerts) set `OVERLAY` to a function name that `draw` calls last, so they are repainted over the screen after every key or resize.

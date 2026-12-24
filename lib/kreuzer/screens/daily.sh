@@ -7,12 +7,13 @@
 # Provides   : screen_daily_load screen_daily_row screen_daily_title screen_daily_viz
 
 # A single-day filter reuses tx_load, so sorting and name resolution behave
-# exactly as on the month screen.
+# exactly as on the month screen. Children share the date of their parent, so
+# the filter never separates them.
 screen_daily_load() {
-  tx_filter_clear; F_FROM=$DAY; F_TO=$DAY
   local f="$DATA/${DAY:0:7}.tsv"
-  if [[ -f $f ]]; then tx_load "$f"; else TX=(); fi
-  ROWS_DATA=("${TX[@]}"); SELECTABLE=1
+  tx_filter_clear; F_FROM=$DAY; F_TO=$DAY
+  if [[ -f $f ]]; then screen_tx_tree all "$f"; else screen_tx_tree all; fi
+  SELECTABLE=1
 }
 
 screen_daily_row() { screen_row_tx "$1"; }

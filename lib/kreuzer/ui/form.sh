@@ -166,6 +166,7 @@ form_run() {
                 [[ $PICK_ID == "$oid" ]] || form_history_push "$FCUR" "$ov" "$oid"
                 FCUR=$((FCUR + 1))
               fi ;;
+            fixed) canvas_flash "$C_DIM" "This value follows the parent entry" ;;
             date | time)
               if datetime_edit "$FCUR" "${t%%:*}"; then
                 [[ ${FV[FCUR]} == "$ov" ]] || form_history_push "$FCUR" "$ov" "$oid"

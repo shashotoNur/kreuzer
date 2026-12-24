@@ -29,6 +29,9 @@ These are the defaults. Change them in the `[keys]` section of `~/.config/kreuze
 | `add_income` | `i` | quick income |
 | `add_expense` | `x` | quick expense |
 | `add_transfer` | `t` | quick transfer |
+| `add_child` | `A` | add a sub-entry under the selected entry |
+| `toggle_node` | `o` | expand or collapse the selected entry |
+| `toggle_all` | `O` | expand or collapse all |
 | `edit` | `e` | edit the selected item |
 | `delete` | `d` | move the selected item to the trash |
 | `move_up` | `K` | move item up (manual order only) |
@@ -49,6 +52,7 @@ Fixed keys that cannot be rebound: Page Up, Page Down, Home and End scroll lists
 ## Forms and inputs
 
 In forms, `u` undoes and `U` redoes accepted field changes.
+In an edit form, the **Parent** field moves the entry under another entry of the same month or detaches it. A sub-entry's date and wallet follow its parent.
 
 - **Text fields:** `Ctrl-Z` undoes and `Ctrl-Y` redoes typing.
 - **Date fields:** Left/Right moves between date segments; Up/Down changes the selected segment; digits enter values; `t` selects today; `c` opens the calendar.

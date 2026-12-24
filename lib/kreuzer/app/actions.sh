@@ -44,7 +44,7 @@ action_edit() {
       [[ -n $row ]] || return 0
       IFS=$'\t' read -r id dt kind cents cat wal note tr cid wid <<<"$row"
       # A transfer is edited as a whole, whichever of its rows is selected.
-      if [[ $tr != - ]]; then transfer_form "$row"; else entry_form "$kind" "$row"; fi ;;
+      if [[ $tr != - ]]; then transfer_form "$row"; else entry_form "$kind" "$row" "${ROWS_PAR[SEL]:--}"; fi ;;
     categories) [[ -n $row ]] && category_form "$row" ;;
     wallets) [[ -n $row ]] && wallet_form "$row" ;;
     budget) budget_form ;;
@@ -58,6 +58,7 @@ action_delete() {
     transactions | search | daily)
       IFS=$'\t' read -r id dt kind cents cat wal note tr cid wid <<<"$row"
       msg="Move this transaction to the trash?"
+      ((${ROWS_NCH[SEL]:-0} > 0)) && msg="Move this entry and its sub-entries to the trash?"
       [[ $tr != - ]] && msg="Move this transfer, with its linked entries, to the trash?"
       widget_confirm "$msg" || { draw; return 0; }
       trash_tx "$id" "${dt%% *}" "$tr"; canvas_flash "$C_OK" "Moved to trash."; refresh ;;
@@ -115,6 +116,33 @@ action_search() {
   SCREEN=search; SEL=0; TOPROW=0; MODE=list; refresh
 }
 
+# o : expand or collapse the selected entry.
+action_toggle_node() {
+  local id=${ROWS_DATA[SEL]%%$'\t'*}
+  case $SCREEN in transactions | daily) ;; search) canvas_flash "$C_DIM" "Search always shows matches expanded"; draw; return 0 ;; *) return 0 ;; esac
+  [[ -n ${ROWS_DATA[SEL]:-} ]] || return 0
+  ((${ROWS_NCH[SEL]:-0} > 0)) || { canvas_flash "$C_DIM" "No sub-entries here"; draw; return 0; }
+  if [[ -n ${TX_EXP[$id]:-} ]]; then unset "TX_EXP[$id]"; else TX_EXP[$id]=1; fi
+  refresh
+}
+
+# O : expand or collapse everything (clears the single toggles).
+action_toggle_all() {
+  case $SCREEN in transactions | daily) ;; *) return 0 ;; esac
+  EXP_ALL=$((1 - EXP_ALL)); TX_EXP=()
+  refresh
+}
+
+# A : add a sub-entry under the selected entry.
+action_add_child() {
+  local row=${ROWS_DATA[SEL]:-} id dt kind cents cat wal note tr cid wid
+  case $SCREEN in transactions | daily | search) ;; *) canvas_flash "$C_DIM" "Select a transaction first"; draw; return 0 ;; esac
+  [[ -n $row ]] || return 0
+  IFS=$'\t' read -r id dt kind cents cat wal note tr cid wid <<<"$row"
+  [[ $tr == - && ($kind == I || $kind == E) ]] || { canvas_flash "$C_WARN" "Transfers cannot have sub-entries"; draw; return 0; }
+  entry_form "$kind" "" "$id"
+}
+
 # Maps an action name (from KEYMAP) to its handler. Plain navigation redraws
 # only; anything that changes data or the viewed period goes through refresh.
 dispatch() {
@@ -141,6 +169,9 @@ dispatch() {
     add_income) entry_form I ;;
     add_expense) entry_form E ;;
     add_transfer) transfer_form ;;
+    add_child) action_add_child ;;
+    toggle_node) action_toggle_node ;;
+    toggle_all) action_toggle_all ;;
     delete) action_delete ;;
     move_up) action_move -1 ;;
     move_down) action_move 1 ;;
@@ -156,7 +187,6 @@ dispatch() {
     quit) QUIT=1 ;;
   esac
 }
-
 
 # nav_viz_scroll KEY_OR_ACTION : scroll the full-screen chart view. Status 0 when
 # the key was a scrolling key. The offset is clamped by draw_viz_scrolled.

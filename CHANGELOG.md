@@ -4,6 +4,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.5.0]
+
+### Added
+- Sub-entries in the interface: collapsible tree in Transactions, Daily and Search (`o`, `O`), add a sub-entry with `A`, and a Parent field in the edit form to move an entry or detach it.
+- The form shows how much is left in the parent while you type.
+- Search lists matching sub-entries under their dimmed parents.
+
+### Changed
+- Sub-entries never count toward charts, balances, quotas or the budget (as in 0.4.0), now also in the transaction lists.
+
 ## [0.4.0]
 
 ### Added

@@ -7,10 +7,11 @@
 # Provides   : screen_search_load screen_search_row screen_search_title screen_search_viz
 
 screen_search_load() {
+  local -a mf
+  mapfile -t mf < <(store_months)
   tx_parse_query "$QUERY"
-  local -a mf; mapfile -t mf < <(store_months)
-  if ((${#mf[@]})); then tx_load "${mf[@]}"; else TX=(); fi
-  ROWS_DATA=("${TX[@]}"); SELECTABLE=1
+  screen_tx_tree search "${mf[@]}"
+  SELECTABLE=1
 }
 
 screen_search_row() { screen_row_tx "$1"; }

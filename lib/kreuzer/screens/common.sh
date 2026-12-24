@@ -25,19 +25,82 @@ screen_title_tx() { # heading
   TL="$1 - $n items - sort: $TXSORT $dir"
   CH=""
   ((RH == 2)) && return 0
-  printf -v CH '%-10s ' Date
+  printf -v CH '  %-10s ' Date
   if ((TXTIME)); then printf -v x '%-5s ' Time; CH+=$x; fi
   printf -v x '%12s %-12s ' Amount Category; CH+=$x
   if ((TXWAL)); then printf -v x '%-10s ' Wallet; CH+=$x; fi
   CH+=Note
 }
 
-# One transaction row. Input is a tx_load row:
-# id, "date time", kind, cents, category, wallet, note, transfer_id, category_id, wallet_id
+
+# ------------------------------------------------------------------ tree
+# Expansion state. A node is expanded when it is in TX_EXP, flipped by EXP_ALL,
+# so "expand all" is one flag and individual toggles still work on top of it.
+declare -gA TX_EXP=()
+EXP_ALL=0
+# Parallel to ROWS_DATA, which keeps the plain 10-field rows so every reader of
+# a row (edit, delete, charts) is untouched: depth, visible children, dimmed
+# (a search ancestor that does not match itself), and the parent id.
+ROWS_DEPTH=(); ROWS_NCH=(); ROWS_DIM=(); ROWS_PAR=()
+
+# screen_tx_tree MODE FILE... : MODE is "all" (every row of the filter) or
+# "search" (matches shown under their ancestors). Fills ROWS_DATA in tree order
+# and TX with the matching top-level rows only, because children are already
+# part of their parent's amount and must not reach the charts a second time.
+screen_tx_tree() {
+  local mode=$1 line hits="" dep nch dim par
+  local -a hit=() all=() topl=()
+  shift
+  ROWS_DATA=(); ROWS_DEPTH=(); ROWS_NCH=(); ROWS_DIM=(); ROWS_PAR=(); TX=()
+  (($#)) || return 0
+  F_CHILDREN=1; tx_load "$@"; hit=("${TX[@]}")
+  ((${#hit[@]})) || { TX=(); return 0; }
+  mapfile -t topl < <(printf '%s\n' "${hit[@]}" | awk -F'\t' '$11 !~ /^[0-9]+$/' | cut -f1-10)
+  if [[ $mode == search ]]; then
+    hits=$(printf '%s\n' "${hit[@]}" | cut -f1 | tr '\n' ' ')
+    # Ancestors of a match may not match themselves, so the full set is needed.
+    tx_filter_clear; F_CHILDREN=1; tx_load "$@"; all=("${TX[@]}")
+  else all=("${hit[@]}"); fi
+  while IFS= read -r line; do
+    dim=${line##*$'\t'}; line=${line%$'\t'*}
+    nch=${line##*$'\t'}; line=${line%$'\t'*}
+    dep=${line##*$'\t'}; line=${line%$'\t'*}
+    par=${line##*$'\t'}; line=${line%$'\t'*}
+    ROWS_DATA+=("$line"); ROWS_PAR+=("$par"); ROWS_DEPTH+=("$dep"); ROWS_NCH+=("$nch"); ROWS_DIM+=("$dim")
+  done < <(printf '%s\n' "${all[@]}" | awk -F'\t' -v mode="$mode" -v hits="$hits" -v exps="${!TX_EXP[*]}" -v all="$EXP_ALL" '
+    function vis(i) { return mode != "search" || (i in show) }
+    function walk(i, d,   k, n, shown) {
+      n = nc[i] + 0; shown = 0
+      for (k = 1; k <= n; k++) if (vis(kid[i, k])) shown++
+      print base[i] "\t" par[i] "\t" d "\t" shown "\t" ((mode == "search" && !(i in hit)) ? 1 : 0)
+      if (mode == "search" || ((i in ex) != all))
+        for (k = 1; k <= n; k++) if (vis(kid[i, k])) walk(kid[i, k], d + 1)
+    }
+    BEGIN {
+      n = split(exps, e, " "); for (i = 1; i <= n; i++) ex[e[i]] = 1
+      n = split(hits, h, " "); for (i = 1; i <= n; i++) hit[h[i]] = 1
+    }
+    $1 == "" { next }
+    { id = $1; par[id] = $11; line = $0; sub(/\t[^\t]*$/, "", line); base[id] = line; row[id] = 1; ord[++cnt] = id }
+    END {
+      for (i = 1; i <= cnt; i++) {
+        id = ord[i]; p = par[id]
+        if (p ~ /^[0-9]+$/ && (p in row)) { nc[p]++; kid[p, nc[p]] = id } else root[++nr] = id
+      }
+      if (mode == "search") for (id in hit) { x = id; while ((x in row) && !(x in show)) { show[x] = 1; x = par[x] } }
+      for (i = 1; i <= nr; i++) if (vis(root[i])) walk(root[i], 1)
+    }')
+  TX=("${topl[@]}")
+}
+
+# One transaction row. Input is a tx_load row (10 fields); depth, child count and
+# dimming come from the parallel arrays through ROW_I (set by draw_list).
+# Children replace the date with a tree branch, since they share the parent's.
 # With RH=2 (narrow terminals) the row is a card: date and amount, then a second
 # line with category, wallet and note.
 screen_row_tx() {
-  local id dt kind cents cat wal note tr cid wid d t sg col cc wc nw dtxt l2 c1 c2 c3 c4
+  local id dt kind cents cat wal note tr cid wid d t sg col cc tc nw dtxt l2 c1 c2 c3 c4 mk ex ind np="" ri=${ROW_I:-0}
+  local dep=${ROWS_DEPTH[ri]:-1} nch=${ROWS_NCH[ri]:-0} dim=${ROWS_DIM[ri]:-0}
   IFS=$'\t' read -r id dt kind cents cat wal note tr cid wid <<<"$1"
   d=${dt%% *}; t=${dt#* }
   [[ $t == - ]] && t=""
@@ -46,32 +109,45 @@ screen_row_tx() {
   case $kind in E) sg=$((-cents)); col=$C_EXP ;; TO) sg=$((-cents)); col=$C_XFR ;; TI) col=$C_XFR ;; esac
   money_format "$sg"; ((sg >= 0)) && M="+$M"
   # Warning colour on DELETED makes orphaned rows easy to spot.
-  cc=$C_TXT; [[ $cat == DELETED ]] && cc=$C_WARN; [[ $cat == Transfer ]] && cc=$C_XFR
-  RR2=""
+  cc=$C_TXT; tc=$C_TXT
+  [[ $cat == DELETED ]] && cc=$C_WARN; [[ $cat == Transfer ]] && cc=$C_XFR
+  if ((dim)); then col=$C_DIM; cc=$C_DIM; tc=$C_DIM; fi
+  mk="  "
+  if ((nch > 0)); then
+    ex=0; [[ -n ${TX_EXP[$id]:-} ]] && ex=1
+    ((EXP_ALL)) && ex=$((1 - ex))
+    [[ $SCREEN == search ]] && ex=1
+    if ((ex)); then mk="▾ "; else mk="▸ "; np="[$nch] "; fi
+  fi
+  note=$np$note
+  if ((dep > 1)); then printf -v ind '%*s' $(((dep - 2) * 2)) ''; dtxt="$ind└ "
+  else dtxt="${d:8:2}/${d:5:2}/${d:0:4}"; fi
   if ((RH == 2)); then
-    dtxt="${d:8:2}/${d:5:2}"
-    ((LW >= 26)) && dtxt+="/${d:0:4}"
-    if [[ -n $t ]] && ((LW >= 32)); then dtxt+=" $t"; fi
-    text_pad "$dtxt" $((LW - 13)); c1=$PAD
-    text_rpad "$M" 12; RR="${C_DIM}$c1${RST} ${col}$RP${RST}"
+    if ((dep == 1)); then
+      dtxt="${d:8:2}/${d:5:2}"
+      ((LW >= 26)) && dtxt+="/${d:0:4}"
+      if [[ -n $t ]] && ((LW >= 32)); then dtxt+=" $t"; fi
+    fi
+    text_pad "$dtxt" $((LW - 15)); c1=$PAD
+    text_rpad "$M" 12
+    RR="${C_ACC}$mk${RST}${C_DIM}$c1${RST} ${col}$RP${RST}"
     l2="  $cat"
     [[ -n $wal ]] && l2+=" · $wal"
     [[ -n $note ]] && l2+=" · $note"
     text_pad "$l2" "$LW"; RR2="${cc}$PAD${RST}"
     return 0
   fi
-  text_pad "${d:8:2}/${d:5:2}/${d:0:4}" 10; c1=$PAD
+  text_pad "$dtxt" 10; c1=$PAD
   text_pad "$t" 5; c2=$PAD
   text_rpad "$M" 12; c3=$RP
   text_pad "$cat" 12; c4=$PAD
-  RR="${C_DIM}$c1${RST}"
+  RR="${C_ACC}$mk${RST}${C_DIM}$c1${RST}"
   ((TXTIME)) && RR+=" ${C_DIM}$c2${RST}"
   RR+=" ${col}$c3${RST} ${cc}$c4${RST}"
-  # 37 columns are used before the note; the optional columns take their share.
-  nw=$((LW - 37)); ((TXTIME)) && nw=$((nw - 6))
+  # 39 columns are used before the note; the optional columns take their share.
+  nw=$((LW - 39)); ((TXTIME)) && nw=$((nw - 6))
   if ((TXWAL)); then
-    wc=$C_DIM; [[ $wal == DELETED ]] && wc=$C_WARN
-    text_pad "$wal" 10; RR+=" ${wc}$PAD${RST}"; nw=$((nw - 11))
+    text_pad "$wal" 10; RR+=" ${C_DIM}$PAD${RST}"; nw=$((nw - 11))
   fi
-  text_pad "$note" "$nw"; RR+=" ${C_TXT}$PAD${RST}"
+  text_pad "$note" "$nw"; RR+=" ${tc}$PAD${RST}"
 }
