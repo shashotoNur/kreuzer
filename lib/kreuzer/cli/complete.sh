@@ -11,7 +11,7 @@
 # last one is being completed and may be empty. Prints the matching candidates,
 # one per line, and always succeeds. Read-only: no lock, no prompts, no writes.
 
-CLI_TOP=(tx category wallet budget trash export backup verify completion)
+CLI_TOP=(tx category wallet budget trash export backup verify undo redo completion)
 CN=(); OK=""
 
 complete_print() { # prefix candidate...

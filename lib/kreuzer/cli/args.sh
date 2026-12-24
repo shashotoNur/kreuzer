@@ -75,6 +75,16 @@ cli_alerts() {
   ALERTS=()
 }
 
+# Runs a writing command so that its changes become one undo step. Failures exit
+# inside the handler, before anything is committed.
+cli_journaled() {
+  local l=${1#cli_} rc
+  journal_begin "${l//_/ }"
+  "$@"; rc=$?
+  journal_commit
+  return $rc
+}
+
 cli_month() { # --month or the current month -> CLI_MONTH
   CLI_MONTH=${OPT[month]:-}
   if [[ -z $CLI_MONTH ]]; then printf -v CLI_MONTH '%(%Y-%m)T' -1

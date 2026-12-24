@@ -84,3 +84,9 @@ Entry forms feed the live charts through `ENT_*` globals set by their preview fu
 - Every rewrite goes through `store_atomic`: write to a temp file in the same directory, then `mv`. A crash leaves the old or the new file.
 - `store_init` holds an exclusive `flock` on `.lock` for the life of the process.
 - Ids come from one counter (`meta/seq`) shared by all record types and are never reused, so restored items find their old references.
+
+### Undo journal
+
+`data/journal.sh` implements undo and redo by diffing a snapshot taken at save time against the live data files. Writers do not need to know about the journal or make special calls.
+
+Forms start the snapshot in `form_run`. `refresh` commits it after a successful save. The main loop discards any snapshot left behind by a failed save, preventing an incomplete operation from being recorded.

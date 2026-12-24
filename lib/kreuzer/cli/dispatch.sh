@@ -29,23 +29,23 @@ cli_dispatch() { # noun verb args...
     touch "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$TRASH" 2>/dev/null || true
   else store_init; migrate_run; fi
   case $noun:$verb in
-    tx:add) cli_tx_add ;;
-    tx:transfer) cli_tx_transfer ;;
+    tx:add) cli_journaled cli_tx_add ;;
+    tx:transfer) cli_journaled cli_tx_transfer ;;
     tx:list) cli_tx_list ;;
     tx:show) cli_tx_show ;;
-    tx:edit) cli_tx_edit ;;
+    tx:edit) cli_journaled cli_tx_edit ;;
     tx:delete) cli_tx_delete ;;
     category:list) cli_category_list ;;
-    category:add) cli_category_add ;;
-    category:rename) cli_category_rename ;;
-    category:set-quota) cli_category_set_quota ;;
+    category:add) cli_journaled cli_category_add ;;
+    category:rename) cli_journaled cli_category_rename ;;
+    category:set-quota) cli_journaled cli_category_set_quota ;;
     category:delete) cli_category_delete ;;
     wallet:list) cli_wallet_list ;;
-    wallet:add) cli_wallet_add ;;
-    wallet:edit) cli_wallet_edit ;;
+    wallet:add) cli_journaled cli_wallet_add ;;
+    wallet:edit) cli_journaled cli_wallet_edit ;;
     wallet:delete) cli_wallet_delete ;;
     budget:show) cli_budget_show ;;
-    budget:set) cli_budget_set ;;
+    budget:set) cli_journaled cli_budget_set ;;
     trash:list) cli_trash_list ;;
     trash:restore) cli_trash_restore ;;
     trash:purge) cli_trash_purge ;;

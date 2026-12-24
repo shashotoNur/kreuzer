@@ -4,6 +4,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.6.0]
+
+### Added
+- Undo and redo of data changes (`u`, `U`, `kreuzer undo`, `kreuzer redo`): adds and edits of transactions, transfers, categories, wallets, quotas and the budget, and manual reordering. Removals ask first, stale steps are skipped. The last 50 steps are kept across sessions.
+
 ## [0.5.0]
 
 ### Added

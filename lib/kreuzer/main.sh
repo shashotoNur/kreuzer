@@ -15,7 +15,7 @@ shopt -s globasciiranges
 umask 077
 
 APP="kreuzer"
-VERSION="0.5.0"
+VERSION="0.6.0"
 
 if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
   echo "$APP needs bash 4.4 or newer" >&2; exit 1
@@ -30,7 +30,7 @@ KREUZER_MODULES=(
   core/log core/text core/list core/money core/dates core/deps
   config/config config/keys
   ui/theme ui/state
-  data/store data/categories data/wallets data/transactions data/budget data/trash data/verify data/migrate
+  data/store data/categories data/wallets data/transactions data/budget data/trash data/journal data/verify data/migrate
   domain/balances domain/totals domain/series domain/alerts domain/service
   ui/term ui/input ui/canvas ui/widgets ui/datetime ui/form ui/draw
   viz/bars viz/pie viz/blocks viz/entry
@@ -38,7 +38,7 @@ KREUZER_MODULES=(
   screens/wallets screens/budget screens/search screens/trash
   forms/entry forms/transfer forms/category forms/wallet forms/budget forms/settings
   app/actions
-  cli/help cli/setup cli/export cli/backup cli/check cli/verify cli/args cli/tx cli/entities cli/dispatch cli/complete cli/completion
+  cli/help cli/setup cli/export cli/backup cli/check cli/verify cli/args cli/tx cli/entities cli/dispatch cli/complete cli/completion cli/history
 )
 
 # Must stay at top level: inside a function, `declare` in the modules would
@@ -80,6 +80,7 @@ main() {
     backup) store_set_paths; cli_backup; return $? ;;
     verify) store_set_paths; cli_verify; return $? ;;
     tx | category | wallet | budget | trash) shift; cli_dispatch "$cmd" "$@"; return $? ;;
+    undo | redo) shift; cli_history "$cmd" "$@"; return $? ;;
     "") ;;
     *) cli_usage >&2; return 1 ;;
   esac

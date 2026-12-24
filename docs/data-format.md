@@ -57,6 +57,24 @@ Both are "effective from" records. The value for a month is the latest record at
 
 `trash_id`, `deleted_at` (epoch seconds), `kind` (`T` transaction, `C` category, `W` wallet), `source_file` (the month file for `T`, otherwise `-`), then the original record verbatim. Transaction records have 10 columns since format 2. Restoring copies the record back with its original id. All rows of a transfer are trashed and restored together.
 
+## Undo journal
+
+`meta/undo.log` stores the undo journal, one operation per line, using the tab-separated format:
+
+```text
+id    timestamp    command    before    after
+```
+
+- `id`: sequential journal entry id.
+- `timestamp`: operation timestamp (epoch seconds).
+- `command`: description of the command that made the change.
+- `before`: snapshot of the affected data before the operation.
+- `after`: snapshot of the affected data after the operation.
+
+`meta/undo.top` contains the number of currently applied steps. Undo decreases this number; redo increases it. A new data change after an undo discards the redo branch. The journal keeps the most recent 50 steps.
+
+`meta/.snap` is a temporary snapshot used while recording or applying an operation. It is removed after the operation completes successfully.
+
 ## Names are resolved at read time
 
 Month files store ids only. Category and wallet names are looked up when displaying or exporting, so renames apply to old entries, and an id missing from the tables shows as `DELETED`.

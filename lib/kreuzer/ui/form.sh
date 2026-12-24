@@ -148,7 +148,7 @@ form_run() {
       back) MODE=list; return 1 ;;
       select)
         if ((FCUR == n)); then
-          if form_submit; then MODE=list; return 0; fi
+          if form_submit; then MODE=list; journal_begin "$FTITLE"; return 0; fi
         else
           t=${FA[FCUR]}; ov=${FV[FCUR]}; oid=${FID[FCUR]}
           case ${t%%:*} in

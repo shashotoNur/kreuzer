@@ -26,3 +26,7 @@ A category or wallet is given by id or exact name. Destructive actions and chang
 ## Completion
 
 `kreuzer completion bash|zsh|fish` prints a completion script. `make install` installs them to the standard locations. For a manual setup: `kreuzer completion bash > ~/.local/share/bash-completion/completions/kreuzer`, `kreuzer completion zsh > ~/.zfunc/_kreuzer` (with `~/.zfunc` in `fpath`), or `kreuzer completion fish > ~/.config/fish/completions/kreuzer.fish`. Names are completed from your data: categories, wallets, trash ids, and the transaction ids of the current month.
+
+## Undo and redo
+
+`kreuzer undo` and `kreuzer redo` revert or repeat the last recorded change, from the interface or the command line alike (the same journal, the last 50 steps). Adds and edits of transactions, transfers, categories (add, rename), wallets, quotas, the budget and manual reordering are recorded. Deleting and restoring are not: restore from the trash. A step that would remove something asks first (`--yes` skips the question). A step whose records changed since is skipped with a message. Both commands need the same lock as the interface.

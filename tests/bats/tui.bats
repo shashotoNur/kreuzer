@@ -232,3 +232,20 @@ seed_tree() {
   kz_keys Enter; kz_keys -l 10; kz_keys Enter
   kz_wait '→ $20.00'
 }
+
+@test "u undoes an entry added through the form, after a confirmation; U redoes it" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys x; kz_wait "Add expense"
+  kz_keys Enter; kz_keys -l "12.5"; kz_keys Enter
+  kz_keys Enter Enter Enter Enter Enter Enter Enter Enter
+  kz_keys Down Enter
+  kz_wait "Saved."
+  grep -q $'\tE\t1250\t' "$KZ_DATA"/*.tsv
+  kz_keys u; kz_wait "removes 1 transaction"
+  kz_keys y; kz_wait "Undone: Add expense"
+  run grep -q $'\tE\t1250\t' "$KZ_DATA"/*.tsv
+  [ "$status" -ne 0 ]
+  kz_keys U; kz_wait "Redone: Add expense"
+  grep -q $'\tE\t1250\t' "$KZ_DATA"/*.tsv
+}

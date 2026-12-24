@@ -16,6 +16,7 @@ Usage: $APP [command]
   export [YYYY-MM]   print a month as CSV
   backup             create a .tar.gz of the data directory next to it
   verify             check the data files for consistency
+  undo, redo         revert or repeat the last data change (docs/cli.md)
   completion SHELL   print the completion script for bash, zsh or fish
     tx|category|wallet|budget|trash <verb> [options]
                      manage data without the interface:

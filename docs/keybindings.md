@@ -40,6 +40,8 @@ These are the defaults. Change them in the `[keys]` section of `~/.config/kreuze
 | `sort_reverse` | `S` | reverse the sort |
 | `search` | `/` | search all months |
 | `restore` | `r` | restore (Trash) |
+| `undo` | `u` | undo the last data change |
+| `redo` | `U` | redo the last undone data change |
 | `purge` | `D` | delete forever (Trash) |
 | `empty_trash` | `E` | empty the trash |
 | `toggle_viz` | `v` | show or hide the charts |
@@ -47,11 +49,14 @@ These are the defaults. Change them in the `[keys]` section of `~/.config/kreuze
 | `help` | `?` | key help |
 | `quit` | `q` | quit |
 
+`u` and `U` work on every screen. Undo and redo ask first when they would remove something. Inside a form, `u` and `U` step through field changes instead, as before, and are not affected by rebinding.
+
 Fixed keys that cannot be rebound: Page Up, Page Down, Home and End scroll lists. The mouse wheel moves the selection by three rows. In the full-screen chart view, the movement keys, Page Up and Down, Home, End and the wheel scroll the charts. In the help, Up, Down and the wheel scroll. In forms, Tab and Shift-Tab move between fields, Enter edits or chooses, and Esc cancels. In text fields: Left, Right, Home, End, Backspace, Delete, `Ctrl-A`, `Ctrl-E`, `Ctrl-K` and `Ctrl-U` work as usual.
 
 ## Forms and inputs
 
 In forms, `u` undoes and `U` redoes accepted field changes.
+
 In an edit form, the **Parent** field moves the entry under another entry of the same month or detaches it. A sub-entry's date and wallet follow its parent.
 
 - **Text fields:** `Ctrl-Z` undoes and `Ctrl-Y` redoes typing.

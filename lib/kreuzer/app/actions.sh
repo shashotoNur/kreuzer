@@ -13,7 +13,7 @@
 # The one place that reloads data. Bumping DVER first invalidates every chart
 # cache (their keys include it), so callers only need to call refresh after a
 # write and the charts are correct.
-refresh() { DVER=$((DVER + 1)); balances_load; "screen_${SCREEN}_load"; draw_clamp_selection; draw; }
+refresh() { journal_commit; DVER=$((DVER + 1)); balances_load; "screen_${SCREEN}_load"; draw_clamp_selection; draw; }
 
 nav_goto_screen() { SCREEN=$1; SEL=0; TOPROW=0; MODE=list; refresh; }
 
@@ -87,7 +87,7 @@ action_move() {
   esac
   ((t >= 0 && t < n)) || return 0
   a=${ROWS_DATA[SEL]%%$'\t'*}; b=${ROWS_DATA[t]%%$'\t'*}
-  store_swap_sort "$file" "$sc" "$a" "$b"; SEL=$t; refresh
+  journal_begin "reorder $SCREEN";   store_swap_sort "$file" "$sc" "$a" "$b"; SEL=$t; refresh
 }
 
 action_sort() {
@@ -143,6 +143,18 @@ action_add_child() {
   entry_form "$kind" "" "$id"
 }
 
+# u and U : undo or redo the last recorded data change. Anything that removes
+# something asks first and says what.
+action_history() { # undo|redo
+  local rc
+  journal_prepare "$1"; rc=$?
+  if ((rc != 0)); then canvas_flash "$C_WARN" "$JMSG"; draw; return 0; fi
+  if ((JNEED)) && ! widget_confirm "$JPLAN"; then draw; return 0; fi
+  journal_apply "$1"
+  canvas_flash "$C_OK" "$JMSG"
+  refresh
+}
+
 # Maps an action name (from KEYMAP) to its handler. Plain navigation redraws
 # only; anything that changes data or the viewed period goes through refresh.
 dispatch() {
@@ -178,6 +190,8 @@ dispatch() {
     sort) action_sort ;;
     sort_reverse) action_sort_reverse ;;
     search) action_search ;;
+    undo) action_history undo ;;
+    redo) action_history redo ;;
     restore) screen_trash_act restore ;;
     purge) screen_trash_act purge ;;
     empty_trash) screen_trash_act empty ;;
@@ -236,6 +250,7 @@ main_loop() {
     if [[ -n $act ]]; then
       if ((VIZFULL)) && nav_viz_scroll "$act"; then continue; fi
       dispatch "$act"
+      journal_discard
     else draw; fi
   done
 }
