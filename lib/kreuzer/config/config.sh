@@ -11,9 +11,9 @@ CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/$APP"
 CONF_FILE="$CONF_DIR/$APP.conf"
 
 declare -gA CFG=([data_dir]="$HOME/Documents/$APP" [currency]="" [currency_pos]="prefix"
-  [thousands]="," [decimal]="." [pie_aspect]="2.0" [auto_purge_days]="0" [ascii]="auto" [colors]="auto" [mouse]="on")
+  [thousands]="," [decimal]="." [pie_aspect]="2.0" [auto_purge_days]="0" [ascii]="auto" [colors]="auto" [mouse]="on" [encrypted]="off" [cipher_dir]="")
 # Associative arrays are unordered; this list keeps the written file stable.
-CFG_ORDER=(data_dir currency currency_pos thousands decimal pie_aspect auto_purge_days ascii colors mouse)
+CFG_ORDER=(data_dir currency currency_pos thousands decimal pie_aspect auto_purge_days ascii colors mouse encrypted cipher_dir)
 
 # Unknown keys are fatal instead of ignored, so a typo in the file is
 # reported at startup and not silently dropped.
@@ -50,6 +50,8 @@ config_write() {
 # any settings change.
 config_apply() {
   CFG[data_dir]=${CFG[data_dir]/#\~/$HOME}
+  CFG[cipher_dir]=${CFG[cipher_dir]/#\~/$HOME}
+  case ${CFG[encrypted]} in on | off) ;; *) log_die "encrypted must be on or off (got '${CFG[encrypted]}')" ;; esac
   case ${CFG[thousands]} in space) TH=" " ;; none) TH="" ;; *) TH=${CFG[thousands]} ;; esac
   DEC=${CFG[decimal]}
   # Identical separators would make "1.234.56" unreadable; drop grouping instead.

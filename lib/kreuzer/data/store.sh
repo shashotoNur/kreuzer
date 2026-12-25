@@ -12,21 +12,6 @@
 # written (a "-" is used instead) because `read` with a tab separator collapses
 # empty fields and shifts every column after them.
 
-store_set_paths() {
-  DATA=${CFG[data_dir]}
-  CATS="$DATA/meta/categories.tsv"; WALS="$DATA/meta/wallets.tsv"; QUOTAS="$DATA/meta/quotas.tsv"
-  BUDG="$DATA/meta/budget.tsv"; TRASH="$DATA/meta/trash.tsv"; SEQ="$DATA/meta/seq"; VERSIONF="$DATA/meta/version"; JLOG="$DATA/meta/undo.log"; JTOP="$DATA/meta/undo.top"
-}
-
-store_init() {
-  store_set_paths
-  mkdir -p "$DATA/meta" || log_die "cannot create $DATA"
-  touch "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$TRASH"
-  # fd 9 stays open for the life of the process, which holds the lock. The lock
-  # is advisory and protects against two instances rewriting the same file.
-  exec 9>"$DATA/.lock"
-  flock -n 9 || log_die "another $APP instance is using $DATA"
-}
 
 store_auto_purge() {
   local d=${CFG[auto_purge_days]}
@@ -56,3 +41,40 @@ store_swap_sort() { # file sortcol idA idB
     { l[NR]=$0; id[NR]=$1; if ($1==a) sa=$c; if ($1==b) sb=$c }
     END { for (i=1;i<=NR;i++) { $0=l[i]; if (id[i]==a) $c=sb; else if (id[i]==b) $c=sa; print } }' "$1" | store_atomic "$1"
 }
+
+# With encryption on, the data directory is the gocryptfs mount point and the
+# lock lives next to it, outside the mount: the lock must be held before the
+# mount exists, and it must never be a file inside the encrypted view.
+store_set_paths() {
+  crypt_paths
+  if crypt_enabled; then DATA=$CRYPT_MOUNT; LOCKF=$CRYPT_RUN/lock
+  else DATA=${CFG[data_dir]}; LOCKF=$DATA/.lock; fi
+  CATS="$DATA/meta/categories.tsv"; WALS="$DATA/meta/wallets.tsv"; QUOTAS="$DATA/meta/quotas.tsv"
+  BUDG="$DATA/meta/budget.tsv"; TRASH="$DATA/meta/trash.tsv"; SEQ="$DATA/meta/seq"
+  VERSIONF="$DATA/meta/version"; JLOG="$DATA/meta/undo.log"; JTOP="$DATA/meta/undo.top"
+}
+
+store_init() {
+  store_set_paths
+  if crypt_enabled; then crypt_open exclusive
+  else
+    mkdir -p "$DATA/meta" || log_die "cannot create $DATA"
+    # fd 9 stays open for the life of the process, which holds the lock. The lock
+    # is advisory and protects against two instances rewriting the same file.
+    exec 9>"$LOCKF"
+    flock -n 9 || log_die "another $APP instance is using $DATA"
+  fi
+  mkdir -p "$DATA/meta" || log_die "cannot create $DATA"
+  touch "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$TRASH"
+}
+
+# For commands that only read: no lock when the data is plain; when encrypted,
+# reuse the mount of a running instance or mount for the duration of the command.
+store_open_read() {
+  store_set_paths
+  crypt_enabled && crypt_open read
+  return 0
+}
+
+# What a backup archives: the ciphertext when encrypted, so it never holds plaintext.
+store_backup_source() { if crypt_enabled; then BK_SRC=$CIPHER; else BK_SRC=$DATA; fi; }

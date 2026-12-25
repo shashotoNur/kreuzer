@@ -23,7 +23,7 @@ cli_dispatch() { # noun verb args...
   cli_parse "$@" || cli_usage_err "$CLI_ERR"
   case ${OPT[format]:-table} in table | tsv | json) ;; *) cli_usage_err "unknown format '${OPT[format]}' (table, tsv or json)" ;; esac
   if ((ro)); then
-    store_set_paths; cli_require_format
+    store_open_read; cli_require_format
     # Reading verbs take no lock, but the readers expect every meta file to
     # exist. Creating an empty one is harmless and race-free (touch).
     touch "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$TRASH" 2>/dev/null || true

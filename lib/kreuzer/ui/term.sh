@@ -40,7 +40,6 @@ term_start() {
   TUI=1
   trap 'RESIZED=1' WINCH
   trap 'exit 130' INT TERM HUP
-  trap term_cleanup EXIT
   term_layout
 }
 

@@ -27,8 +27,8 @@ migrate_run() {
   mapfile -t mf < <(store_months)
   if ((${#mf[@]} > 0)) || [[ -s $TRASH ]]; then
     printf -v stamp '%(%Y%m%d-%H%M%S)T' -1
-    bak="$DATA.pre-v$STORE_FORMAT.$stamp.tar.gz"
-    tar -czf "$bak" -C "${DATA%/*}" "${DATA##*/}" || log_die "cannot write the pre-migration backup $bak"
+    store_backup_source; bak="$BK_SRC.pre-v$STORE_FORMAT.$stamp.tar.gz"
+    tar -czf "$bak" -C "${BK_SRC%/*}" "${BK_SRC##*/}" || log_die "cannot write the pre-migration backup $bak"
     for f in "${mf[@]}"; do
       awk -F'\t' -v OFS='\t' 'NF == 9 { print $0, "-"; next } { print }' "$f" | store_atomic "$f"
     done

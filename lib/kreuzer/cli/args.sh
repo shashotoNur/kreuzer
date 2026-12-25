@@ -34,6 +34,9 @@ cli_parse() {
       -i | --income) OPT[income]=1 ;;
       -e | --expense) OPT[expense]=1 ;;
       --children) OPT[children]=1 ;;
+      --delete-plain) OPT[delete-plain]=1 ;;
+      --remove-encrypted) OPT[remove-encrypted]=1 ;;
+      --master-key) OPT[master-key]=1 ;;
       --*=*) k=${a%%=*}; k=${k#--}
         cli_known_opt "$k" || return 1
         OPT[$k]=${a#*=} ;;

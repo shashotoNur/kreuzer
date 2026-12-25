@@ -17,6 +17,7 @@ cli_first_run() {
   read -r -p "Thousands separator: , . space none (,): " c
   case $c in .|space|none) CFG[thousands]=$c ;; esac
   read -r -p "Decimal separator: . or , (.): " c; [[ $c == , ]] && CFG[decimal]=,
+  cli_offer_encryption
   config_write; config_apply
 }
 

@@ -16,6 +16,8 @@ cli_check() {
   echo "$APP $VERSION, bash $BASH_VERSION"
   echo "config:  $CONF_FILE"
   echo "data:    $DATA"
+  if crypt_enabled; then echo "encryption: on ($CIPHER)"; else echo "encryption: off"; fi
+  command -v gocryptfs >/dev/null && echo "gocryptfs: found" || echo "gocryptfs: not installed (needed only for encryption)"
   echo "display: $mode, colors: $colors"
   [[ $(locale charmap 2>/dev/null) == UTF-8 ]] || echo "note: locale is not UTF-8, so ascii=auto uses the ASCII display"
   echo "all required tools found"

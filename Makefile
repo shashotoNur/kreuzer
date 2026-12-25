@@ -45,7 +45,7 @@ install:
 > install -Dm755 bin/$(NAME) "$(BINDIR)/$(NAME)"
 > cd lib/$(NAME) && find . -name '*.sh' -exec install -Dm644 {} "$(LIBDIR)/{}" \;
 > if [ -f man/$(NAME).1 ]; then install -Dm644 man/$(NAME).1 "$(MANDIR)/$(NAME).1"; fi
-> for f in README.md docs/architecture.md docs/data-format.md docs/keybindings.md docs/cli.md; do install -Dm644 "$$f" "$(DOCDIR)/$${f##*/}"; done
+> for f in README.md docs/architecture.md docs/data-format.md docs/keybindings.md docs/cli.md docs/encryption.md; do install -Dm644 "$$f" "$(DOCDIR)/$${f##*/}"; done
 > install -d "$(BASHCOMP)" "$(ZSHCOMP)" "$(FISHCOMP)"
 > bin/$(NAME) completion bash > "$(BASHCOMP)/$(NAME)"
 > bin/$(NAME) completion zsh > "$(ZSHCOMP)/_$(NAME)"

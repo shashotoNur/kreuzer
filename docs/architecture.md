@@ -85,6 +85,8 @@ Entry forms feed the live charts through `ENT_*` globals set by their preview fu
 - `store_init` holds an exclusive `flock` on `.lock` for the life of the process.
 - Ids come from one counter (`meta/seq`) shared by all record types and are never reused, so restored items find their old references.
 
+**Encryption:** `data/crypt.sh` mounts the ciphertext at `CRYPT_MOUNT`, and `store_set_paths` points `DATA` there, so nothing above the data layer knows about it. `main` installs an `EXIT` trap that unmounts.
+
 ### Undo journal
 
 `data/journal.sh` implements undo and redo by diffing a snapshot taken at save time against the live data files. Writers do not need to know about the journal or make special calls.

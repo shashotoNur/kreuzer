@@ -11,12 +11,15 @@ A terminal tracker for income, expenses and budgets. Full-screen, keyboard drive
 - Trash for everything you remove, with restore and permanent delete. Orphaned transactions show `DELETED` until their category or wallet is restored.
 - Search across all months, sortable lists, manual reordering, configurable key bindings.
 - Command line for every record type, with table, TSV and JSON output, and shell completions.
+- Optional encryption at rest (gocryptfs)
 
 ## Requirements
 
 bash 4.4 or newer, GNU awk, and coreutils, util-linux (`flock`), findutils, grep and tar. A UTF-8 terminal with truecolor and at least 70x20 characters. Run `kreuzer --check` to verify.
 
-On Arch and CachyOS: `sudo pacman -S gawk coreutils util-linux findutils grep tar`.
+gocryptfs and fuse3 are optional, needed only for encryption.
+
+On Arch and its derivatives: `sudo pacman -S gawk coreutils util-linux findutils grep tar`.
 
 ## Install
 
@@ -49,6 +52,7 @@ kreuzer --check                 check dependencies and show paths
 kreuzer tx|category|wallet|budget|trash ...
                                 change data without the interface (docs/cli.md)
 kreuzer completion bash|zsh|fish
+kreuzer encrypt|decrypt|passwd
 ```
 
 Press `?` inside the app for the key list. The screens are numbered 1 to 8 (dashboard, transactions, daily, categories, wallets, budget, search, trash). `i`, `x` and `t` add an income, expense or transfer from anywhere. See [docs/keybindings.md](docs/keybindings.md).

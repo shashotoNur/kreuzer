@@ -4,6 +4,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.7.0]
+
+### Added
+- Optional encryption at rest with gocryptfs: offered at the first start, `kreuzer encrypt` for existing data, `kreuzer decrypt` to go back to plaintext for good, and `kreuzer passwd`.
+- `--passfile` and `KREUZER_PASSFILE` for non-interactive use of encrypted data.
+
 ## [0.6.0]
 
 ### Added

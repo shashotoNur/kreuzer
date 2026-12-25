@@ -37,6 +37,12 @@ Without a command it starts the interactive interface. Press **?** inside it for
 **completion** *shell*
 :   Print the completion script for **bash**, **zsh** or **fish**.
 
+**encrypt**, **decrypt**, **passwd**
+:   Turn encryption of the data on or off, or change the passphrase. See /usr/share/doc/kreuzer/encryption.md.
+
+**\--passfile** *file*
+:   Read the encryption passphrase from a file (mode 600), for use without a terminal.
+
 **\--dump-keys**
 :   Print the key bindings in effect, in configuration file syntax.
 
@@ -70,7 +76,13 @@ Without a command it starts the interactive interface. Press **?** inside it for
 
 # CONFIGURATION
 
-The `[general]` section accepts `data_dir`, `currency`, `currency_pos` (`prefix` or `suffix`), `thousands`, `decimal`, `pie_aspect` (terminal cell height divided by width, usually 2.0), `auto_purge_days` (0 disables), `ascii`, `colors` and `mouse`. The `[keys]` section maps each action to one or more comma-separated keys. Two actions bound to the same key are rejected at startup.
+The `[general]` section accepts `data_dir`, `cipher_dir`, `encrypted` (`off` or `on`), `currency`, `currency_pos` (`prefix` or `suffix`), `thousands`, `decimal`, `pie_aspect` (terminal cell height divided by width, usually 2.0), `auto_purge_days` (0 disables), `ascii`, `colors` and `mouse`. The `[keys]` section maps each action to one or more comma-separated keys. Two actions bound to the same key are rejected at startup.
+
+**encrypted**
+:   `off` (default) or `on`. Enables or disables data encryption.
+
+**cipher_dir**
+:   Directory used to store encryption keys and cipher-related files.
 
 **ascii**
 :   `auto` (default), `on` or `off`. In `auto` mode the interface falls back to plain ASCII characters when the locale is not UTF-8 or `TERM` is `linux`.

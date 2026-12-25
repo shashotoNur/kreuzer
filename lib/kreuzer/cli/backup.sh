@@ -6,12 +6,14 @@
 # Depends on : data/store.sh paths (store_set_paths), log_die
 # Provides   : cli_backup
 
-# The archive is written next to the data directory, not inside it, so a backup
-# never contains older backups. -C keeps the stored paths relative.
+# The archive is written next to the source, not inside it. With encryption on
+# the source is the ciphertext directory, so the backup holds no plaintext and
+# needs no passphrase. It may catch a write in progress if the interface is open.
 cli_backup() {
-  local out stamp
+  local out stamp src
   printf -v stamp '%(%Y%m%d-%H%M%S)T' -1
-  out="$DATA.$stamp.tar.gz"
-  [[ -d $DATA ]] || log_die "no data directory at $DATA"
-  tar -czf "$out" -C "${DATA%/*}" "${DATA##*/}" && echo "$out"
+  store_backup_source; src=$BK_SRC
+  [[ -d $src ]] || log_die "no data directory at $src"
+  out="$src.$stamp.tar.gz"
+  tar -czf "$out" -C "${src%/*}" "${src##*/}" && echo "$out"
 }
