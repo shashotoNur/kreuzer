@@ -158,3 +158,9 @@ r = json.load(sys.stdin)[0]
 assert r["id"] == 11 and r["amount"] == -50 and r["lead"] == 1 and r["end"] is None, r
 assert r["note"] == "tab\"quote", r'
 }
+
+@test "until mode lists pending occurrences up to a date, overdue included" {
+  printf '11\tE\t4000\t3\t1\t-\tweek\t1\t2026-06-01\t-\t1\t0\t-\n' >"$BATS_TEST_TMPDIR/s.tsv"
+  run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; SCHED=$1; sched_scan until 2026-06-10 "" 2026-06-20; printf "%s\n" "${SCAN[@]}" | cut -f13' _ "$BATS_TEST_TMPDIR/s.tsv"
+  [ "$output" = $'2026-06-01\n2026-06-08\n2026-06-15' ]
+}

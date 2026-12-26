@@ -15,6 +15,7 @@
 # are read-only ("fixed") in its form. Forms never reload data themselves:
 # after a write they call entry_save_done, which goes through refresh.
 
+ENTRY_SCHED=""; ENTRY_PRE=()
 FKIND=""; OLD_M=""; OLD_AMT=0; OLD_WAL=""; OLD_ID=""; OLD_PID="none"; FPAR=""; LASTW=""; EPN=none; EPA=""
 
 # Pickers fill PICK with "id<TAB>label". Passed to form_field as pick:FN.
@@ -163,6 +164,14 @@ entry_form() {
     vcid=$pcat; vc=$(awk -F'\t' -v i="$pcat" '$1==i { print $3 }' "$CATS"); [[ -n $vc ]] || vcid=""
     vwid=$pwal; balances_name "$pwal" && vw=$WNM
   fi
+  # Confirming a scheduled item: the form opens prefilled from the rule.
+  if [[ -n $ENTRY_SCHED && ${#ENTRY_PRE[@]} -ge 7 ]]; then
+    money_plain "${ENTRY_PRE[0]}"; va=${PL/./$DEC}
+    vcid=${ENTRY_PRE[1]}; vc=${ENTRY_PRE[2]}; vwid=${ENTRY_PRE[3]}; vw=${ENTRY_PRE[4]}
+    date_display "${ENTRY_PRE[5]}"; vd=$DMY
+    vnt=${ENTRY_PRE[6]}; [[ $vnt == - ]] && vnt=""
+    vtm=""; ttl="Confirm scheduled ${ttl#Add }"
+  fi
   if [[ -n $id ]]; then
     ttl=${ttl/Add/Edit}; od=${dt%% *}; tm=${dt#* }
     [[ $tm == - ]] && tm=""; [[ $note == - ]] && note=""
@@ -203,6 +212,7 @@ entry_form() {
     else
       tx_save "" "" "$d" "$t" "$kind" "$cents" "${FID[1]}" "${FID[2]}" "$nt"
     fi
+    [[ -n $ENTRY_SCHED ]] && sched_advance "$ENTRY_SCHED"
     ((fixed)) || LASTW=${FID[2]}
     # Sub-entries are part of their parent, so they cannot trip a bound or quota.
     entry_parent_now

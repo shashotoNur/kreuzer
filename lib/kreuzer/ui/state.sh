@@ -11,8 +11,8 @@
 
 # Screen registry, in sidebar order. A screen NAME needs screen_NAME_load, screen_NAME_row and
 # screen_NAME_viz functions (see the screens/ directory).
-SCREENS=(dashboard transactions daily categories wallets budget search trash)
-SCR_LABEL=(Dashboard Transactions Daily Categories Wallets Budget Search Trash)
+SCREENS=(dashboard transactions daily categories wallets budget search trash scheduled)
+SCR_LABEL=(Dashboard Transactions Daily Categories Wallets Budget Search Trash Scheduled)
 
 SCREEN=dashboard   # current screen name
 MODE=list          # list or form

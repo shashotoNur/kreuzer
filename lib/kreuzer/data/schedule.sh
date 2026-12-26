@@ -73,20 +73,22 @@ sched_first_k() {
       print 0 }')
 }
 
-# sched_scan next|due TODAY [ID] -> SCAN, one line per occurrence:
+# sched_scan next|due|until TODAY [ID] [UNTIL] -> SCAN, one line per occurrence:
 #   id kind cents cat wal note unit interval start end lead k date days
 # days is date minus today (negative: overdue). "next" gives each rule's next
 # occurrence ("-" for date and days when the rule has ended). "due" gives every
 # pending occurrence whose date minus lead days has been reached, at most 24 per
-# rule. A postponed date replaces the regular date of occurrence k only.
+# rule. "until" gives every pending occurrence up to UNTIL (the projection of
+# the wallets screen), at most 500 per rule. A postponed date replaces the
+# regular date of occurrence k only.
 sched_scan() {
   SCAN=()
   [[ -s $SCHED ]] || return 0
-  mapfile -t SCAN < <(awk -F'\t' -v OFS='\t' -v mode="$1" -v today="$2" -v only="${3:-}" "$SCHED_AWK"'
+  mapfile -t SCAN < <(awk -F'\t' -v OFS='\t' -v mode="$1" -v today="$2" -v only="${3:-}" -v until="${4:-$2}" "$SCHED_AWK"'
     $1 == "" || (only != "" && $1 != only) { next }
     {
       split($8, q, "/"); num = q[1] + 0; den = (q[2] == "") ? 1 : q[2] + 0
-      t = i2d(today); end = ($10 == "-") ? 0 : i2d($10)
+      t = i2d(today); un = i2d(until); end = ($10 == "-") ? 0 : i2d($10)
       lead = $11 + 0; k = $12 + 0; shown = 0; first = 1
       for (;;) {
         if (first && $13 != "-") { d = i2d($13); ended = 0 }
@@ -98,6 +100,7 @@ sched_scan() {
         }
         delta = d - t
         if (mode == "due" && (delta > lead || shown >= 24)) break
+        if (mode == "until" && (d > un || shown >= 500)) break
         print $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, k, cfd(d), delta
         if (mode == "next") break
         shown++; k++

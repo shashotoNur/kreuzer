@@ -6,6 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 - Optional rollover of a month's leftover or overspend over 1 to 12 months, for the total budget and for category quotas.
 - Scheduled transactions on the command line: schedule and due, with reminders by lead time, confirm, skip and postpone.
+- Scheduled transactions in the interface: Scheduled screen, start-up reminder popup, dashboard 'Upcoming' block, and a future view on Wallets.
 
 ## [0.7.0]
 

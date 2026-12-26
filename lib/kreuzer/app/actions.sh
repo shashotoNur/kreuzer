@@ -25,6 +25,7 @@ nav_shift_day() { DAY=$(date -d "$DAY $1 day" +%F); SEL=0; TOPROW=0; }
 action_add() {
   case $SCREEN in
     categories) category_form ;;
+    scheduled) action_sched add ;;
     wallets) wallet_form ;;
     budget) budget_form ;;
     trash) canvas_flash "$C_DIM" "Nothing to add here"; draw ;;
@@ -46,6 +47,7 @@ action_edit() {
       # A transfer is edited as a whole, whichever of its rows is selected.
       if [[ $tr != - ]]; then transfer_form "$row"; else entry_form "$kind" "$row" "${ROWS_PAR[SEL]:--}"; fi ;;
     categories) [[ -n $row ]] && category_form "$row" ;;
+    scheduled) action_sched edit ;;
     wallets) [[ -n $row ]] && wallet_form "$row" ;;
     budget) budget_form ;;
   esac
@@ -66,6 +68,7 @@ action_delete() {
       IFS=$'\t' read -r id kd nm sp q <<<"$row"
       widget_confirm "Move category '$nm' to trash? Its transactions will show DELETED." || { draw; return 0; }
       trash_meta "$CATS" C "$id"; canvas_flash "$C_OK" "Moved to trash."; refresh ;;
+    scheduled) action_sched delete ;;
     wallets)
       IFS=$'\t' read -r id nm sp q cid <<<"$row"
       widget_confirm "Move wallet '$nm' to trash? Its transactions will show DELETED." || { draw; return 0; }
@@ -223,6 +226,10 @@ dispatch() {
     sort_reverse) action_sort_reverse ;;
     search) action_search ;;
     rollover) action_rollover ;;
+    sched_confirm) action_sched confirm ;;
+    sched_skip) action_sched skip ;;
+    sched_postpone) action_sched postpone ;;
+    horizon) action_horizon ;;
     undo) action_history undo ;;
     redo) action_history redo ;;
     restore) screen_trash_act restore ;;
@@ -259,6 +266,7 @@ nav_viz_scroll() {
 main_loop() {
   local act
   refresh
+  due_review
   while ((!QUIT)); do
     input_read_key; MSG=""
     case $KEY in

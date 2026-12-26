@@ -35,9 +35,9 @@ KREUZER_MODULES=(
   ui/term ui/input ui/canvas ui/widgets ui/datetime ui/form ui/draw
   viz/bars viz/pie viz/blocks viz/entry
   screens/common screens/dashboard screens/transactions screens/daily screens/categories
-  screens/wallets screens/budget screens/search screens/trash
-  forms/entry forms/transfer forms/category forms/wallet forms/budget forms/settings
-  app/actions
+  screens/wallets screens/budget screens/search screens/trash screens/scheduled
+  forms/entry forms/transfer forms/category forms/wallet forms/budget forms/settings forms/schedule
+  app/actions app/due
   cli/help cli/setup cli/export cli/backup cli/check cli/verify cli/args cli/tx cli/entities cli/dispatch cli/complete cli/completion cli/history cli/crypt cli/schedule
 )
 

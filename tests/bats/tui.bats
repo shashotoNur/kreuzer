@@ -249,3 +249,57 @@ seed_tree() {
   kz_keys U; kz_wait "Redone: Add expense"
   grep -q $'\tE\t1250\t' "$KZ_DATA"/*.tsv
 }
+
+@test "9 opens the Scheduled screen with the rule" {
+  kz_seed_sched +3 1 week 1
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys 9; kz_wait "Scheduled - 1 rules"
+  kz_wait "gym"; kz_wait "every week"
+}
+
+@test "due items are offered at start; n skips and the rule moves on" {
+  kz_seed_sched -1 1 week 1
+  kz_start 100 30
+  kz_wait "Scheduled transactions due"
+  kz_wait "overdue 1d"
+  kz_keys n
+  kz_wait "Overview"
+  kz_wait_gone "Scheduled transactions due"
+  [ "$(awk -F'\t' '{ print $12 }' "$KZ_DATA/meta/schedule.tsv")" = 1 ]
+}
+
+@test "Esc postpones the decision and changes nothing" {
+  kz_seed_sched -1 1 week 1
+  kz_start 100 30
+  kz_wait "Scheduled transactions due"
+  kz_keys Escape
+  kz_wait_gone "Scheduled transactions due"
+  [ "$(awk -F'\t' '{ print $12 }' "$KZ_DATA/meta/schedule.tsv")" = 0 ]
+}
+
+@test "confirming from the popup opens the prefilled form, books it, and moves on" {
+  kz_seed_sched -1 1 week 1
+  kz_start 100 30
+  kz_wait "Scheduled transactions due"
+  kz_keys Enter
+  kz_wait "Confirm scheduled expense"
+  kz_wait_re "Amount +40.00"
+  kz_keys Down Down Down Down Down Down Enter
+  kz_wait "Saved."
+  grep -q $'\tE\t4000\t' "$KZ_DATA"/*.tsv
+  [ "$(awk -F'\t' '{ print $12 }' "$KZ_DATA/meta/schedule.tsv")" = 1 ]
+}
+
+@test "the future view projects pending items and returns to now" {
+  kz_seed_sched +2 1 day 100
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys 5; kz_wait "f: future"
+  kz_keys f f
+  kz_wait "projected to"
+  kz_wait '$60.00'
+  kz_keys f f
+  kz_keys Enter
+  kz_wait "f: future"
+}

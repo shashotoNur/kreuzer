@@ -78,3 +78,12 @@ kz_wait_re() {
   kz_screen >&2
   return 1
 }
+
+# kz_seed_sched START_OFFSET LEAD UNIT EVERY : one schedule (id 11, expense 40.00,
+# Food, Cash, note gym) starting START_OFFSET days from today ("-1", "+2").
+# Call before kz_start.
+kz_seed_sched() {
+  mkdir -p "$BATS_TEST_TMPDIR/data/meta"
+  printf '11\tE\t4000\t2\t1\tgym\t%s\t%s\t%s\t-\t%s\t0\t-\n' "$3" "$4" "$(date -d "$1 days" +%F)" "$2" \
+    >"$BATS_TEST_TMPDIR/data/meta/schedule.tsv"
+}

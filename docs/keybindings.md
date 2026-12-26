@@ -43,6 +43,11 @@ These are the defaults. Change them in the `[keys]` section of `~/.config/kreuze
 | `restore` | `r` | restore (Trash) |
 | `undo` | `u` | undo the last data change |
 | `redo` | `U` | redo the last undone data change |
+| `goto_scheduled` | `9` | Scheduled |
+| `sched_confirm` | `c` | confirm the selected scheduled item |
+| `sched_skip` | `n` | skip the selected scheduled item |
+| `sched_postpone` | `p` | postpone the selected scheduled item |
+| `horizon` | `f` | Wallets: cycle the future view |
 | `purge` | `D` | delete forever (Trash) |
 | `empty_trash` | `E` | empty the trash |
 | `toggle_viz` | `v` | show or hide the charts |

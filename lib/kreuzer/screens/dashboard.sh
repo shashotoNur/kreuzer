@@ -41,6 +41,7 @@ screen_dashboard_load() {
     ROWS_DATA+=("  ${C_TXT}$PAD${RST}${C_ACC}$RP${RST}$bnote")
   done
   ((${#WB[@]})) || ROWS_DATA+=("  ${C_DIM}no wallets yet${RST}")
+  dashboard_upcoming
 }
 
 screen_dashboard_row() { RR=$1; }
@@ -62,4 +63,32 @@ screen_dashboard_viz() {
   if ((bh)); then block_budget "$r" "$EXP" "$BUD" "$QS"; r=$((r + USED + 1)); fi
   left=$((VY + VH - r))
   if ((left >= 3 && ${#WB[@]} > 0)); then viz_section "$r" "Wallets"; block_wallets $((r + 1)) $((left - 1)); fi
+}
+
+
+# Up to five items from the reminder window, below the wallets.
+dashboard_upcoming() {
+  local today line sg st col n shown=0
+  local -a f
+  [[ -s $SCHED ]] || return 0
+  printf -v today '%(%F)T' -1
+  sched_scan due "$today"
+  ((${#SCAN[@]})) || return 0
+  cli_names_load
+  n=${#SCAN[@]}
+  ROWS_DATA+=("" "${BOLD}${C_ACC}Upcoming${RST}")
+  for line in "${SCAN[@]}"; do
+    ((shown >= 5)) && break
+    IFS=$'\t' read -ra f <<<"$line"
+    if [[ ${f[1]} == I ]]; then sg=${f[2]}; else sg=$((-f[2])); fi
+    money_format "$sg"; ((sg >= 0)) && M="+$M"
+    if ((f[13] < 0)); then st="overdue ${f[13]#-}d"; col=$C_BAD
+    elif ((f[13] == 0)); then st="today"; col=$C_WARN
+    else st="in ${f[13]}d"; col=$C_ACC; fi
+    text_pad "$st" 12
+    ROWS_DATA+=("  ${C_DIM}${f[12]:8:2}/${f[12]:5:2}${RST}  ${col}$PAD${RST}${C_TXT}$M  ${CNAMES[${f[3]}]:-DELETED}${RST}")
+    shown=$((shown + 1))
+  done
+  ((n > shown)) && ROWS_DATA+=("  ${C_DIM}+$((n - shown)) more (screen 9)${RST}")
+  return 0
 }

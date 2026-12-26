@@ -85,6 +85,6 @@ term_panes() {
   TXTIME=0; ((LW >= 52)) && TXTIME=1
   # Cards (two lines per item) on narrow terminals; the dashboard is free text and clips.
   RH=1
-  if ((CARDS)); then case $SCREEN in transactions | daily | search | categories | wallets | budget | trash) RH=2 ;; esac; fi
+  if ((CARDS)); then case $SCREEN in transactions | daily | search | categories | wallets | budget | trash | scheduled) RH=2 ;; esac; fi
   LV=$((LH / RH)); ((LV < 1)) && LV=1
 }

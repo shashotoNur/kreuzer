@@ -36,6 +36,8 @@ Rollover spreads one month's leftover or overspend over the next 1 to 12 months 
 
 Weeks use `start + floor(7 * n * k)` days, whole months are calendar months clamped to the month end, and a fractional month is 30 days times the fraction. Changing the unit, interval or start restarts the schedule at its first occurrence on or after today.
 
+In the interface, `9` opens the Scheduled screen. At start-up, due items are offered in a popup. Confirming opens the normal entry form, prefilled and dated on the scheduled date. On Wallets, `f` shows projected balances.
+
 ## JSON
 
 `--format json` prints an array of objects (or one object for `budget show`). Amounts, ids and bounds are numbers, dates are ISO (`2026-11-03`), and missing values are `null`. `tx show` has no JSON form.
