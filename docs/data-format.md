@@ -10,6 +10,7 @@ All files are UTF-8, tab-separated, one record per line, under the data director
 │   ├── wallets.tsv
 │   ├── quotas.tsv
 │   ├── budget.tsv
+│   ├── rollover.tsv
 │   ├── trash.tsv
 │   └── seq            last id handed out
 └── .lock              held while the app runs
@@ -52,6 +53,14 @@ A transfer is a `TO` row, a `TI` row, and optionally an `E` row for the fee (in 
 - Budget: `effective_month`, `cents`.
 
 Both are "effective from" records. The value for a month is the latest record at or before it, so changing a value never rewrites earlier months.
+
+## `meta/rollover.tsv`
+
+- Rollover: `month`, `target`, `months`.
+- `target` is `T` for the overall budget or a category id.
+- `months` is the number of months over which the leftover or overspend is spread. `0` removes the decision.
+
+Installments are computed from the data files and never stored.
 
 ## `meta/trash.tsv`
 

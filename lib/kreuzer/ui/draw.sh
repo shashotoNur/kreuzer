@@ -206,7 +206,7 @@ draw_footer() {
       transactions | search) specs=(add:Add edit:Edit delete:Delete add_child:Sub toggle_node:Expand sort:Sort sort_reverse:Reverse search:Search prev_month:Prev next_month:Next undo:Undo toggle_viz:Charts) ;;
       daily) specs=(add:Add edit:Edit delete:Delete add_child:Sub toggle_node:Expand prev_day:Prev next_day:Next sort:Sort undo:Undo toggle_viz:Charts) ;;
       categories | wallets) specs=(add:Add edit:Edit delete:Delete move_up:Up move_down:Down sort:Sort sort_reverse:Reverse undo:Undo toggle_viz:Charts) ;;
-      budget) specs=(edit:Set prev_month:Prev next_month:Next undo:Undo toggle_viz:Charts) ;;
+      budget) specs=(edit:Set rollover:Roll prev_month:Prev next_month:Next undo:Undo toggle_viz:Charts) ;;
       trash) specs=(restore:Restore purge:Delete empty_trash:Empty) ;;
     esac
   fi

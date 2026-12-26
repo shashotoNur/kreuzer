@@ -21,6 +21,7 @@ totals_load_categories() { # month -> CS
     ($4=="I" || $4=="E") && $10 !~ /^[0-9]+$/ { s[$6]+=$5 }
     END { for (c in kind) print so[c], c, kind[c], nm[c], s[c]+0, q[c]+0 }' "$CATS" "$QUOTAS" "$f" |
     sort -t$'\t' -k1,1n -k2,2n | cut -f2-)
+  totals_apply_rollover "$1"
 }
 
 totals_month() { # month -> INC EXP
@@ -37,5 +38,22 @@ totals_quota_sum() {
   for l in "${_q[@]}"; do
     IFS=$'\t' read -r id kd nm sp q <<<"$l"
     [[ $kd == E ]] && QS=$((QS + q))
+  done
+}
+
+# Category quotas get the same adjustment as the total budget, for the
+# categories that have a rollover decision in an earlier month.
+totals_apply_rollover() { # month
+  local -A rt=()
+  local id i kd nm sp q
+  [[ -s $ROLL ]] || return 0
+  while IFS= read -r id; do rt[$id]=1; done < <(awk -F'\t' -v m="$1" '$1 < m && $2 != "T" { print $2 }' "$ROLL")
+  ((${#rt[@]})) || return 0
+  for i in "${!CS[@]}"; do
+    IFS=$'\t' read -r id kd nm sp q <<<"${CS[i]}"
+    [[ -n ${rt[$id]:-} ]] && ((q > 0)) || continue
+    rollover_adj "$1" "$id"
+    q=$((q + RADJ)); ((q < 1)) && q=1
+    CS[i]="$id"$'\t'"$kd"$'\t'"$nm"$'\t'"$sp"$'\t'"$q"
   done
 }

@@ -279,3 +279,24 @@ svc_trash_restore() { # trash id
 svc_trash_purge() { svc_trash_row "$1" || return 1; trash_purge "$SVC_ROW"; }
 
 svc_trash_empty() { : >"$TRASH"; budget_prune_quotas; }
+
+# svc_rollover_set MONTH TARGET N : TARGET is T or an expense category id. N is
+# 0 to 12; 0 removes the decision. A month that has not happened yet, has no
+# budget, or has nothing left over or overspent cannot be rolled over.
+svc_rollover_set() {
+  local cur
+  [[ $1 =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]] || { SVC_ERR="month must look like 2026-11"; return 1; }
+  [[ $3 =~ ^[0-9]+$ ]] && (($3 <= 12)) || { SVC_ERR="the number of months must be 0 to 12"; return 1; }
+  printf -v cur '%(%Y-%m)T' -1
+  if [[ $1 > $cur ]]; then SVC_ERR="$1 has not happened yet"; return 1; fi
+  if [[ $2 != T ]]; then
+    awk -F'\t' -v i="$2" '$1 == i && $2 == "E" { f = 1 } END { exit !f }' "$CATS" ||
+      { SVC_ERR="only expense categories have a quota to roll over"; return 1; }
+  fi
+  if (($3 > 0)); then
+    rollover_calc "$1" "$2" 1
+    ((RBASE > 0)) || { SVC_ERR="no budget is set for $1, so there is nothing to roll over"; return 1; }
+    ((RRES != 0)) || { SVC_ERR="nothing is left over or overspent in $1"; return 1; }
+  fi
+  rollover_set "$1" "$2" "$3"
+}

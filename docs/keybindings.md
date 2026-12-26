@@ -33,6 +33,7 @@ These are the defaults. Change them in the `[keys]` section of `~/.config/kreuze
 | `toggle_node` | `o` | expand or collapse the selected entry |
 | `toggle_all` | `O` | expand or collapse all |
 | `edit` | `e` | edit the selected item |
+| `rollover` | `R` | roll over the selected month (Budget screen) or the selected category for the viewed month (Categories screen) |
 | `delete` | `d` | move the selected item to the trash |
 | `move_up` | `K` | move item up (manual order only) |
 | `move_down` | `J` | move item down (manual order only) |

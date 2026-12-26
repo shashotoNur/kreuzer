@@ -122,30 +122,13 @@ cli_wallet_delete() {
 }
 
 # ------------------------------------------------------------------ budget
-cli_budget_show() {
-  local b
-  cli_month
-  budget_for_month "$CLI_MONTH"; b=$BUD
-  totals_month "$CLI_MONTH"
-  {
-    printf 'field\tvalue\n'
-    printf 'month\t%s\n' "$CLI_MONTH"
-    if ((b > 0)); then cli_money_out "$b"; printf 'budget\t%s\n' "$CLI_AMT"; else printf 'budget\t-\n'; fi
-    cli_money_out "$EXP"; printf 'spent\t%s\n' "$CLI_AMT"
-    cli_money_out "$INC"; printf 'income\t%s\n' "$CLI_AMT"
-    if ((b > 0)); then
-      if ((EXP <= b)); then cli_money_out $((b - EXP)); printf 'unused\t%s\n' "$CLI_AMT"
-      else cli_money_out $((EXP - b)); printf 'over\t%s\n' "$CLI_AMT"; fi
-    fi
-  } | cli_emit
-}
 
 cli_budget_set() {
   local new cur
   [[ -n ${ARGS[0]:-} ]] || cli_usage_err "usage: budget set AMOUNT [--month YYYY-MM] (0 removes the budget)"
   svc_parse_amount "${ARGS[0]}" || cli_fail "$SVC_ERR"; new=$PM
   cli_month
-  budget_for_month "$CLI_MONTH"; cur=$BUD
+  budget_base_month "$CLI_MONTH"; cur=$BUD
   if ((cur > 0 && new != cur)); then cli_confirm "Changing the budget is discouraged: it blurs month comparisons. Change anyway?"; fi
   svc_budget_set "$CLI_MONTH" "$new" || cli_fail "$SVC_ERR"
   echo "budget set from $CLI_MONTH on"
@@ -194,4 +177,38 @@ cli_trash_empty() {
   cli_confirm "Empty the whole trash? This cannot be undone."
   svc_trash_empty
   echo "trash emptied"
+}
+
+
+cli_budget_show() {
+  local b base radj
+  cli_month
+  budget_base_month "$CLI_MONTH"; base=$BUD
+  rollover_adj "$CLI_MONTH" T; radj=$RADJ
+  budget_for_month "$CLI_MONTH"; b=$BUD
+  totals_month "$CLI_MONTH"
+  {
+    printf 'field\tvalue\n'
+    printf 'month\t%s\n' "$CLI_MONTH"
+    if ((base > 0)); then cli_money_out "$b"; printf 'budget\t%s\n' "$CLI_AMT"; else printf 'budget\t-\n'; fi
+    if ((base > 0 && radj != 0)); then
+      cli_money_out "$base"; printf 'base\t%s\n' "$CLI_AMT"
+      cli_money_out "$radj"; printf 'rollover\t%s\n' "$CLI_AMT"
+    fi
+    cli_money_out "$EXP"; printf 'spent\t%s\n' "$CLI_AMT"
+    cli_money_out "$INC"; printf 'income\t%s\n' "$CLI_AMT"
+    if ((base > 0)); then
+      if ((EXP <= b)); then cli_money_out $((b - EXP)); printf 'unused\t%s\n' "$CLI_AMT"
+      else cli_money_out $((EXP - b)); printf 'over\t%s\n' "$CLI_AMT"; fi
+    fi
+  } | cli_emit
+}
+
+# budget rollover MONTH MONTHS [--category X] : 0 removes the decision.
+cli_budget_rollover() {
+  local target=T
+  [[ -n ${ARGS[0]:-} && -n ${ARGS[1]:-} ]] || cli_usage_err "usage: budget rollover MONTH MONTHS [--category CATEGORY] (MONTHS 0 undoes it)"
+  if [[ -n ${OPT[category]:-} ]]; then svc_find_category "${OPT[category]}" E || cli_fail "$SVC_ERR"; target=$SVC_ID; fi
+  svc_rollover_set "${ARGS[0]}" "$target" "${ARGS[1]}" || cli_fail "$SVC_ERR"
+  echo "saved"
 }

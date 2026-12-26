@@ -132,7 +132,7 @@ cli_emit_json() {
     }
     function jval(key, v) {
       if (v == "-") return "null"
-      if (key ~ /^(id|amount|quota|spent|balance|lower|upper|parent|budget|income|unused|over)$/ && v ~ /^-?[0-9]+(\.[0-9]+)?$/) return v
+      if (key ~ /^(id|amount|quota|spent|balance|lower|upper|parent|budget|income|unused|over|base|rollover)$/ && v ~ /^-?[0-9]+(\.[0-9]+)?$/) return v
       return jstr(v)
     }
     NR == 1 {

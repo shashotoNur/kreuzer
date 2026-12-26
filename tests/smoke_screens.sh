@@ -12,7 +12,7 @@ root=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)
 lib=$root/lib/kreuzer
 
 for m in core/log core/text core/list core/money core/dates config/config config/keys \
-  ui/theme ui/state data/store data/categories data/transactions data/budget data/trash \
+  ui/theme ui/state data/store data/categories data/transactions data/budget data/rollover data/trash \
   domain/balances domain/totals domain/series domain/alerts ui/term ui/canvas \
   viz/bars viz/pie viz/blocks screens/common screens/dashboard screens/transactions \
   screens/daily screens/categories screens/wallets screens/budget screens/search screens/trash; do

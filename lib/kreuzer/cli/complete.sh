@@ -96,7 +96,7 @@ cli_complete() {
     tx) verbs=(add transfer list show edit delete) ;;
     category) verbs=(list add rename set-quota delete) ;;
     wallet) verbs=(list add edit delete) ;;
-    budget) verbs=(show set) ;;
+    budget) verbs=(show set rollover) ;;
     trash) verbs=(list restore purge empty) ;;
     export) [[ -z $verb && $cur != -* ]] && { complete_months; complete_print "$cur" "${CN[@]}"; }; return 0 ;;
     completion) [[ -z $verb ]] && complete_print "$cur" bash zsh fish; return 0 ;;

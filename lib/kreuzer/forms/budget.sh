@@ -21,7 +21,7 @@ budget_preview() {
 
 budget_form() {
   local m cur vb="" newb bm
-  printf -v m '%(%Y-%m)T' -1; budget_for_month "$m"; cur=$BUD
+  printf -v m '%(%Y-%m)T' -1; budget_base_month "$m"; cur=$BUD
   if ((cur > 0)); then money_plain "$cur"; vb=${PL/./$DEC}; fi
   form_begin "Monthly budget" budget_preview "" ""
   form_field Budget omoney "$vb" "Total mandatory expense budget. Empty removes it."

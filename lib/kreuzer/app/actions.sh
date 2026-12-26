@@ -155,6 +155,38 @@ action_history() { # undo|redo
   refresh
 }
 
+# R : on the Budget screen roll over the selected month's result, on the
+# Categories screen the selected category's result for the viewed month. The
+# prompt shows the amount and takes the number of months.
+action_rollover() {
+  local row=${ROWS_DATA[SEL]:-} m target id kd nm sp q dir n
+  [[ -n $row ]] || return 0
+  case $SCREEN in
+    budget) m=${row%%$'\t'*}; target=T ;;
+    categories)
+      IFS=$'\t' read -r id kd nm sp q <<<"$row"
+      [[ $kd == E ]] || { canvas_flash "$C_WARN" "Only expense categories have a quota to roll over"; draw; return 0; }
+      m=$MONTH; target=$id ;;
+    *) canvas_flash "$C_DIM" "Open the Budget or Categories screen to roll over"; draw; return 0 ;;
+  esac
+  rollover_calc "$m" "$target" 1
+  if ((RBASE <= 0)); then canvas_flash "$C_WARN" "No budget is set for $m"; draw; return 0; fi
+  if ((RRES == 0)); then canvas_flash "$C_WARN" "Nothing is left over or overspent in $m"; draw; return 0; fi
+  money_format "${RRES#-}"
+  if ((RRES > 0)); then dir="left over"; else dir="overspent"; fi
+  rollover_get "$m" "$target"
+  widget_prompt "$m: $M $dir. Roll over how many months? (0-12) " "$((RN > 0 ? RN : 1))" || { draw; return 0; }
+  n=$PROMPT_RES
+  [[ $n =~ ^[0-9]+$ ]] && ((n <= 12)) || { canvas_flash "$C_BAD" "Enter a whole number from 0 to 12"; draw; return 0; }
+  journal_begin "rollover $m"
+  if svc_rollover_set "$m" "$target" "$n"; then
+    if ((n == 0)); then canvas_flash "$C_OK" "Rollover removed."; else canvas_flash "$C_OK" "Rolled over $n month(s)."; fi
+    refresh
+  else
+    journal_discard; canvas_flash "$C_BAD" "$SVC_ERR"; draw
+  fi
+}
+
 # Maps an action name (from KEYMAP) to its handler. Plain navigation redraws
 # only; anything that changes data or the viewed period goes through refresh.
 dispatch() {
@@ -190,6 +222,7 @@ dispatch() {
     sort) action_sort ;;
     sort_reverse) action_sort_reverse ;;
     search) action_search ;;
+    rollover) action_rollover ;;
     undo) action_history undo ;;
     redo) action_history redo ;;
     restore) screen_trash_act restore ;;

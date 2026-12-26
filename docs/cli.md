@@ -10,10 +10,15 @@ Reading verbs (`list`, `show`) work while the interface is open. Writing verbs n
 | `wallet` | `list`, `add NAME`, `edit REF`, `delete REF` |
 | `budget` | `show`, `set AMOUNT` |
 | `trash` | `list`, `restore ID`, `purge ID`, `empty` |
+| `budget` | `show`, `set AMOUNT`, `rollover MONTH MONTHS [--category X]` |
 
 Options, anywhere on the line: `-a/--amount`, `-c/--category`, `-w/--wallet`, `-d/--date` (DD/MM/YYYY, DD/MM, YYYY-MM-DD, `today`), `-t/--time` (HH:MM, `now`, `none`), `-n/--note`, `-p/--parent` (id or `none`), `-m/--month`, `-f/--format` (table, tsv or json), `-y/--yes`, `-i/--income`, `-e/--expense`, `--children`, `--since`, `--until`, `--min`, `--max`, `--text`, `--from-wallet`, `--to-wallet`, `--fee`, `--name`, `--open`, `--open-date`, `--lower`, `--upper`. Use `--lower=-5` or `--` for values that start with a dash.
 
 A category or wallet is given by id or exact name. Destructive actions and changes to an existing quota or budget ask for confirmation, or need `--yes` when there is no terminal.
+
+## Budget rollover
+
+Rollover spreads one month's leftover or overspend over the next 1 to 12 months (`0` removes the decision). Budgets never go below one cent. Only past months and the current one can be rolled over.
 
 ## Sub-entries
 

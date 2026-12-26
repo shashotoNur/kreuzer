@@ -14,14 +14,14 @@
 ACTIONS=(up down top bottom page_up page_down select back next_screen goto_dashboard goto_transactions goto_daily
   goto_categories goto_wallets goto_budget goto_search goto_trash prev_month next_month prev_day
   next_day add add_income add_expense add_transfer add_child toggle_node toggle_all edit delete move_up move_down sort sort_reverse
-  search undo redo restore purge empty_trash toggle_viz settings help quit)
+  search undo redo rollover restore purge empty_trash toggle_viz settings help quit)
 
 declare -gA KEYDEF=([up]="k,UP" [down]="j,DOWN" [top]="g" [bottom]="G" [page_up]="CTRL_U" [page_down]="CTRL_D" [select]="ENTER" [back]="ESC"
   [next_screen]="TAB" [goto_dashboard]="1" [goto_transactions]="2" [goto_daily]="3"
   [goto_categories]="4" [goto_wallets]="5" [goto_budget]="6" [goto_search]="7" [goto_trash]="8"
   [prev_month]="[" [next_month]="]" [prev_day]="h,LEFT" [next_day]="l,RIGHT" [add]="a"
   [add_income]="i" [add_expense]="x" [add_transfer]="t" [add_child]="A" [toggle_node]="o" [toggle_all]="O" [edit]="e" [delete]="d" [move_up]="K"
-  [move_down]="J" [sort]="s" [sort_reverse]="S" [search]="/" [undo]="u" [redo]="U" [restore]="r" [purge]="D"
+  [move_down]="J" [sort]="s" [sort_reverse]="S" [search]="/" [undo]="u" [rollover]="R" [redo]="U" [restore]="r" [purge]="D"
   [empty_trash]="E" [toggle_viz]="v" [settings]="C" [help]="?" [quit]="q")
 
 declare -gA ADESC=([up]="move up" [down]="move down" [top]="first item" [bottom]="last item" [page_up]="half page up" [page_down]="half page down"
@@ -32,7 +32,7 @@ declare -gA ADESC=([up]="move up" [down]="move down" [top]="first item" [bottom]
   [prev_day]="previous day" [next_day]="next day" [add]="add item" [add_income]="quick income"
   [add_expense]="quick expense" [add_transfer]="quick transfer" [add_child]="add sub-entry" [toggle_node]="expand or collapse" [toggle_all]="expand or collapse all" [edit]="edit item"
   [delete]="to trash" [move_up]="move item up" [move_down]="move item down" [sort]="next sort key"
-  [sort_reverse]="reverse sort" [search]="search all months" [undo]="undo last change" [redo]="redo" [restore]="restore (Trash)"
+  [sort_reverse]="reverse sort" [search]="search all months" [undo]="undo last change" [rollover]="roll over leftover or overspend" [redo]="redo" [restore]="restore (Trash)"
   [purge]="delete forever" [empty_trash]="empty trash" [toggle_viz]="show/hide charts"
   [settings]="settings" [help]="this help" [quit]="quit")
 

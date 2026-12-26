@@ -55,7 +55,7 @@ journal_begin() { # label
   rm -rf "$JSNAP"
   mkdir -p "$JSNAP/meta" || { JSNAP=""; return 0; }
   find "$DATA" -maxdepth 1 -name '*.tsv' -exec cp -p -t "$JSNAP" {} +
-  cp -p -t "$JSNAP/meta" "$CATS" "$WALS" "$QUOTAS" "$BUDG"
+  cp -p -t "$JSNAP/meta" "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$ROLL"
 }
 
 journal_sums() { # ARRAY BASE : "crc size" per tsv file, keyed by path relative to BASE
@@ -71,7 +71,7 @@ journal_live_sums() { # ARRAY : the same for the live files that are tracked
   local -n _m=$1; local crc size path
   _m=()
   while read -r crc size path; do _m["${path#"$DATA"/}"]="$crc $size"; done \
-    < <(find "$DATA" -maxdepth 1 -name '*.tsv' -exec cksum {} + 2>/dev/null; cksum "$CATS" "$WALS" "$QUOTAS" "$BUDG" 2>/dev/null)
+    < <(find "$DATA" -maxdepth 1 -name '*.tsv' -exec cksum {} + 2>/dev/null; cksum "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$ROLL" 2>/dev/null)
 }
 
 journal_read() { # -> JIDS (step ids, oldest first) and JTOPN
@@ -104,7 +104,7 @@ journal_commit() {
   [[ -s $JLOG ]] && sid=$(awk -F'\t' '$1 + 0 > m { m = $1 + 0 } END { print m + 1 }' "$JLOG")
   printf -v ts '%(%s)T' -1
   for n in "${chg[@]}"; do
-    kc=1; [[ $n == meta/quotas.tsv ]] && kc=1,2
+    kc=1; [[ $n == meta/quotas.tsv || $n == meta/rollover.tsv ]] && kc=1,2
     before=/dev/null; [[ -f $JSNAP/$n ]] && before=$JSNAP/$n
     after=/dev/null; [[ -f $DATA/$n ]] && after=$DATA/$n
     out=$(J_SID=$sid J_TS=$ts J_LABEL=$JLABEL J_FILE=$n awk -F'\t' -v kc="$kc" "$JKEYFN $JDIFF" "$before" "$after"); rc=$?
@@ -203,6 +203,7 @@ journal_plan() { # undo|redo
           parts+=("$p")
         fi ;;
       meta/quotas.tsv) [[ $tgt == "~" ]] && parts+=("a category quota") ;;
+      meta/rollover.tsv) [[ $tgt == "~" ]] && parts+=("a rollover setting") ;;
       meta/budget.tsv) [[ $tgt == "~" ]] && parts+=("a monthly budget") ;;
       *) [[ $tgt == "~" ]] && rem=$((rem + 1)); [[ $cur == "~" ]] && add=$((add + 1)) ;;
     esac
