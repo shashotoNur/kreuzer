@@ -17,6 +17,8 @@ Usage: $APP [command]
   backup             create a .tar.gz of the data directory next to it
   verify             check the data files for consistency
   undo, redo         revert or repeat the last data change (docs/cli.md)
+  due                list scheduled transactions that are due or coming up
+  schedule <verb>    scheduled transactions: list add edit delete confirm skip postpone
   encrypt, decrypt   turn encryption of the data on or off; passwd changes the passphrase
   completion SHELL   print the completion script for bash, zsh or fish
     tx|category|wallet|budget|trash <verb> [options]

@@ -30,7 +30,7 @@ KREUZER_MODULES=(
   core/log core/text core/list core/money core/dates core/deps
   config/config config/keys
   ui/theme ui/state
-  data/store data/crypt data/categories data/wallets data/transactions data/budget data/rollover data/trash data/journal data/verify data/migrate
+  data/store data/crypt data/categories data/wallets data/transactions data/budget data/rollover data/schedule data/trash data/journal data/verify data/migrate
   domain/balances domain/totals domain/series domain/alerts domain/service
   ui/term ui/input ui/canvas ui/widgets ui/datetime ui/form ui/draw
   viz/bars viz/pie viz/blocks viz/entry
@@ -38,7 +38,7 @@ KREUZER_MODULES=(
   screens/wallets screens/budget screens/search screens/trash
   forms/entry forms/transfer forms/category forms/wallet forms/budget forms/settings
   app/actions
-  cli/help cli/setup cli/export cli/backup cli/check cli/verify cli/args cli/tx cli/entities cli/dispatch cli/complete cli/completion cli/history cli/crypt
+  cli/help cli/setup cli/export cli/backup cli/check cli/verify cli/args cli/tx cli/entities cli/dispatch cli/complete cli/completion cli/history cli/crypt cli/schedule
 )
 
 # Must stay at top level: inside a function, `declare` in the modules would
@@ -93,7 +93,8 @@ main() {
     export) store_open_read; cli_export "${2:-$(date +%Y-%m)}"; return $? ;;
     backup) store_set_paths; cli_backup; return $? ;;
     verify) store_open_read; cli_verify; return $? ;;
-    tx | category | wallet | budget | trash) shift; cli_dispatch "$cmd" "$@"; return $? ;;
+    due) shift; cli_due "$@"; return $? ;;
+    tx | category | wallet | budget | trash | schedule) shift; cli_dispatch "$cmd" "$@"; return $? ;;
     undo | redo) shift; cli_history "$cmd" "$@"; return $? ;;
     encrypt | decrypt | passwd) shift; cli_crypt_cmd "$cmd" "$@"; return $? ;;
     "") ;;

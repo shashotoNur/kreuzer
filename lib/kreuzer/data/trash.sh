@@ -92,6 +92,9 @@ trash_restore() { # one trash row
       store_max_sort "$WALS" 7; so=$((MS + 1))
       printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$r1" "$r2" "$r3" "$r4" "$r5" "$r6" "$so" >>"$WALS"
       store_row_remove "$TRASH" "$tid" ;;
+    S)
+      printf '%s\n' "$(cut -f5- <<<"$1")" >>"$SCHED"
+      store_row_remove "$TRASH" "$tid" ;;
   esac
 }
 

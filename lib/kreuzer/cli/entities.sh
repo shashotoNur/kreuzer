@@ -153,6 +153,7 @@ cli_trash_list() {
            kind=transaction ;;
         C) desc=$r3; kind=category ;;
         W) desc=$r2; kind=wallet ;;
+        S) desc="$r6 every $r8 $r7"; kind=schedule ;;
       esac
       printf '%s\t%s\t%s\t%s\n' "$tid" "$d" "$kind" "$desc"
     done < <(sort -t$'\t' -k2,2nr "$TRASH")

@@ -23,6 +23,7 @@ screen_trash_row() {
        desc="${f2:8:2}/${f2:5:2}/${f2:0:4}  $M  $nt"; [[ $f8 != - ]] && desc+=" (transfer)" ;;
     C) lab=Category; desc=$f3 ;;
     W) lab=Wallet; desc=$f2 ;;
+    S) lab=Schedule; desc="$f6 (every $f8 $f7)" ;;
     *) lab=$kind; desc="" ;;
   esac
   [[ $kind == T && $f10 =~ ^[0-9]+$ ]] && desc+=" (sub-entry)"

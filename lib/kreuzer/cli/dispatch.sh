@@ -15,8 +15,8 @@ cli_dispatch() { # noun verb args...
   [[ -n $verb ]] || cli_usage_err "usage: $APP $noun VERB [options] (see $APP --help)"
   case $noun:$verb in
     tx:add | tx:transfer | tx:edit | tx:delete | category:add | category:rename | category:set-quota | category:delete | \
-    wallet:add | wallet:edit | wallet:delete | budget:set | budget:rollover | trash:restore | trash:purge | trash:empty) ;;
-    tx:list | tx:show | category:list | wallet:list | budget:show | trash:list) ro=1 ;;
+    wallet:add | wallet:edit | wallet:delete | budget:set | budget:rollover | schedule:add | schedule:edit | schedule:delete | schedule:confirm | schedule:skip | schedule:postpone | trash:restore | trash:purge | trash:empty) ;;
+    tx:list | tx:show | category:list | wallet:list | budget:show | schedule:list | trash:list) ro=1 ;;
     *) cli_usage_err "unknown command '$noun $verb' (see $APP --help)" ;;
   esac
   shift 2
@@ -26,7 +26,7 @@ cli_dispatch() { # noun verb args...
     store_open_read; cli_require_format
     # Reading verbs take no lock, but the readers expect every meta file to
     # exist. Creating an empty one is harmless and race-free (touch).
-    touch "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$TRASH" "$ROLL" 2>/dev/null || true
+    touch "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$TRASH" "$ROLL" "$SCHED" 2>/dev/null || true
   else store_init; migrate_run; fi
   case $noun:$verb in
     tx:add) cli_journaled cli_tx_add ;;
@@ -47,6 +47,13 @@ cli_dispatch() { # noun verb args...
     budget:show) cli_budget_show ;;
     budget:set) cli_journaled cli_budget_set ;;
     budget:rollover) cli_journaled cli_budget_rollover ;;
+    schedule:list) cli_schedule_list ;;
+    schedule:add) cli_journaled cli_schedule_add ;;
+    schedule:edit) cli_journaled cli_schedule_edit ;;
+    schedule:confirm) cli_journaled cli_schedule_confirm ;;
+    schedule:skip) cli_journaled cli_schedule_skip ;;
+    schedule:postpone) cli_journaled cli_schedule_postpone ;;
+    schedule:delete) cli_schedule_delete ;;
     trash:list) cli_trash_list ;;
     trash:restore) cli_trash_restore ;;
     trash:purge) cli_trash_purge ;;

@@ -51,7 +51,7 @@ store_set_paths() {
   else DATA=${CFG[data_dir]}; LOCKF=$DATA/.lock; fi
   CATS="$DATA/meta/categories.tsv"; WALS="$DATA/meta/wallets.tsv"; QUOTAS="$DATA/meta/quotas.tsv"
   BUDG="$DATA/meta/budget.tsv"; TRASH="$DATA/meta/trash.tsv"; SEQ="$DATA/meta/seq"
-  VERSIONF="$DATA/meta/version"; ROLL="$DATA/meta/rollover.tsv"; JLOG="$DATA/meta/undo.log"; JTOP="$DATA/meta/undo.top"
+  VERSIONF="$DATA/meta/version"; ROLL="$DATA/meta/rollover.tsv"; SCHED="$DATA/meta/schedule.tsv"; JLOG="$DATA/meta/undo.log"; JTOP="$DATA/meta/undo.top"
 }
 
 store_init() {
@@ -65,7 +65,7 @@ store_init() {
     flock -n 9 || log_die "another $APP instance is using $DATA"
   fi
   mkdir -p "$DATA/meta" || log_die "cannot create $DATA"
-  touch "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$TRASH" "$ROLL"
+  touch "$CATS" "$WALS" "$QUOTAS" "$BUDG" "$TRASH" "$ROLL" "$SCHED"
 }
 
 # For commands that only read: no lock when the data is plain; when encrypted,

@@ -15,7 +15,7 @@ CLI_ERR=""; CLI_MONTH=""; CLI_AMT=""
 declare -gA OPT=()
 ARGS=()
 declare -gA CLI_SHORT=([a]=amount [c]=category [w]=wallet [d]=date [t]=time [n]=note [p]=parent [m]=month [f]=format)
-CLI_OPTS=" amount category wallet date time note parent month format name open open-date lower upper since until min max text from-wallet to-wallet fee "
+CLI_OPTS=" amount category wallet date time note parent month format name open open-date lower upper since until min max text from-wallet to-wallet fee unit every start end lead "
 
 cli_fail() { printf '%s: %s\n' "$APP" "$*" >&2; exit 1; }
 cli_usage_err() { printf '%s: %s\n' "$APP" "$*" >&2; exit 2; }
@@ -132,7 +132,7 @@ cli_emit_json() {
     }
     function jval(key, v) {
       if (v == "-") return "null"
-      if (key ~ /^(id|amount|quota|spent|balance|lower|upper|parent|budget|income|unused|over|base|rollover)$/ && v ~ /^-?[0-9]+(\.[0-9]+)?$/) return v
+      if (key ~ /^(id|amount|quota|spent|balance|lower|upper|parent|budget|income|unused|over|base|rollover|lead|days)$/ && v ~ /^-?[0-9]+(\.[0-9]+)?$/) return v
       return jstr(v)
     }
     NR == 1 {

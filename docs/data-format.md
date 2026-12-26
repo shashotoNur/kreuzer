@@ -11,6 +11,7 @@ All files are UTF-8, tab-separated, one record per line, under the data director
 │   ├── quotas.tsv
 │   ├── budget.tsv
 │   ├── rollover.tsv
+│   ├── schedule.tsv
 │   ├── trash.tsv
 │   └── seq            last id handed out
 └── .lock              held while the app runs
@@ -61,6 +62,32 @@ Both are "effective from" records. The value for a month is the latest record at
 - `months` is the number of months over which the leftover or overspend is spread. `0` removes the decision.
 
 Installments are computed from the data files and never stored.
+
+## `meta/schedule.tsv`
+
+Scheduled transaction rules are stored as tab-separated records with these columns:
+
+| Column | Content |
+|---|---|
+| 1 | id |
+| 2 | kind: `I` income or `E` expense |
+| 3 | amount in cents, always positive |
+| 4 | category id |
+| 5 | wallet id |
+| 6 | note, `-` when empty |
+| 7 | unit: `day`, `week` or `month` |
+| 8 | interval: whole number `N`, `1/2` or `1/4` |
+| 9 | start date (ISO) |
+| 10 | end date (ISO), or `-` for no end |
+| 11 | lead days |
+| 12 | `k`, the number of the next occurrence |
+| 13 | postponed date for that occurrence (ISO), or `-` |
+
+**Occurrences:** Occurrence `k` is computed from the start date and `k`, never from the previous occurrence. Only the position (`k`) and the postponed date are stored. This prevents month-end clamping from causing schedule drift.
+
+Day intervals use day arithmetic. Week intervals use `start + floor(7 * n * k)` days. Whole-month intervals use calendar months, clamped to the last day of the target month. Fractional-month intervals use 30 days multiplied by the fraction.
+
+A postponed date replaces the regular date of the current occurrence only. Advancing, skipping or confirming an occurrence increments `k` and clears its postponed date.
 
 ## `meta/trash.tsv`
 

@@ -11,7 +11,7 @@
 # last one is being completed and may be empty. Prints the matching candidates,
 # one per line, and always succeeds. Read-only: no lock, no prompts, no writes.
 
-CLI_TOP=(tx category wallet budget trash export backup verify undo redo encrypt decrypt passwd completion)
+CLI_TOP=(tx category wallet budget schedule due trash export backup verify undo redo encrypt decrypt passwd completion)
 CN=(); OK=""
 
 complete_print() { # prefix candidate...
@@ -63,6 +63,8 @@ complete_option_value() { # option cur
     parent) complete_tx_ids; complete_print "$2" none "${CN[@]}" ;;
     time) complete_print "$2" now none ;;
     date | since | until | open-date) complete_print "$2" today ;;
+    unit) complete_print "$2" day week month ;;
+    every) complete_print "$2" 1 2 3 1/2 1/4 ;;
     lower | upper) complete_print "$2" none ;;
   esac
   return 0
@@ -97,6 +99,7 @@ cli_complete() {
     category) verbs=(list add rename set-quota delete) ;;
     wallet) verbs=(list add edit delete) ;;
     budget) verbs=(show set rollover) ;;
+    schedule) verbs=(list add edit delete confirm skip postpone) ;;
     trash) verbs=(list restore purge empty) ;;
     export) [[ -z $verb && $cur != -* ]] && { complete_months; complete_print "$cur" "${CN[@]}"; }; return 0 ;;
     completion) [[ -z $verb ]] && complete_print "$cur" bash zsh fish; return 0 ;;
@@ -117,6 +120,11 @@ cli_complete() {
       wallet:add) ol=(--open --open-date --lower --upper) ;;
       wallet:edit) ol=(--name --open --open-date --lower --upper) ;;
       budget:set) ol=(--month --yes) ;;
+      schedule:add) ol=(--income --expense --amount --category --wallet --every --unit --start --end --lead --note) ;;
+      schedule:edit) ol=(--amount --category --wallet --every --unit --start --end --lead --note) ;;
+      schedule:confirm) ol=(--amount --date) ;;
+      schedule:delete) ol=(--yes) ;;
+      schedule:list) ol=(--format) ;;
       *) ol=() ;;
     esac
     complete_print "$cur" "${ol[@]}"
@@ -126,6 +134,7 @@ cli_complete() {
     tx:show | tx:edit | tx:delete) ((pos == 0)) && { complete_tx_ids; complete_print "$cur" "${CN[@]}"; } ;;
     category:rename | category:set-quota | category:delete) ((pos == 0)) && { complete_names "$CATS" 3; complete_print "$cur" "${CN[@]}"; } ;;
     wallet:edit | wallet:delete) ((pos == 0)) && { complete_names "$WALS" 2; complete_print "$cur" "${CN[@]}"; } ;;
+    schedule:edit | schedule:delete | schedule:confirm | schedule:skip | schedule:postpone) ((pos == 0)) && { complete_names "$SCHED" 1; complete_print "$cur" "${CN[@]}"; } ;;
     trash:restore | trash:purge) ((pos == 0)) && { complete_names "$TRASH" 1; complete_print "$cur" "${CN[@]}"; } ;;
   esac
   return 0
