@@ -4,9 +4,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
-- Optional rollover of a month's leftover or overspend over 1 to 12 months, for the total budget and for category quotas.
-- Scheduled transactions on the command line: schedule and due, with reminders by lead time, confirm, skip and postpone.
-- Scheduled transactions in the interface: Scheduled screen, start-up reminder popup, dashboard 'Upcoming' block, and a future view on Wallets.
+## [0.8.0]
+
+### Added
+- Scheduled transactions: rules every N days, weeks or months (N a whole number, 1/2 or 1/4), with reminders before the date, confirm, skip and postpone, a Scheduled screen, a start-up popup, an "Upcoming" block on the dashboard, `kreuzer schedule` and `kreuzer due`.
+- Future view on Wallets with projected balances.
+- Optional rollover of a month's leftover or overspend over 1 to 12 months, for the budget and for category quotas.
+- A persistent two-column calculator (`=`) with a live result and `ans`.
 
 ## [0.7.0]
 

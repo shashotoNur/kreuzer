@@ -176,7 +176,7 @@ widget_help_overlay() {
   ((COLS < 90)) && cols=2
   ((COLS < 60)) && cols=1
   per=$(((n + cols - 1) / cols))
-  vis=$((ROWS - 8)); ((vis < 1)) && vis=1; ((vis > per)) && vis=$per
+  vis=$((ROWS - 7)); ((vis < 1)) && vis=1; ((vis > per)) && vis=$per
   ((HELPOFF > per - vis)) && HELPOFF=$((per - vis))
   ((HELPOFF < 0)) && HELPOFF=0
   w=$((COLS - 4)); h=$((vis + 4)); colw=$(((w - 4) / cols))

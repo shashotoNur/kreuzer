@@ -230,6 +230,7 @@ dispatch() {
     sched_skip) action_sched skip ;;
     sched_postpone) action_sched postpone ;;
     horizon) action_horizon ;;
+    calc) calc_open ;;
     undo) action_history undo ;;
     redo) action_history redo ;;
     restore) screen_trash_act restore ;;

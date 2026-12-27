@@ -51,7 +51,7 @@ store_set_paths() {
   else DATA=${CFG[data_dir]}; LOCKF=$DATA/.lock; fi
   CATS="$DATA/meta/categories.tsv"; WALS="$DATA/meta/wallets.tsv"; QUOTAS="$DATA/meta/quotas.tsv"
   BUDG="$DATA/meta/budget.tsv"; TRASH="$DATA/meta/trash.tsv"; SEQ="$DATA/meta/seq"
-  VERSIONF="$DATA/meta/version"; ROLL="$DATA/meta/rollover.tsv"; SCHED="$DATA/meta/schedule.tsv"; JLOG="$DATA/meta/undo.log"; JTOP="$DATA/meta/undo.top"
+  VERSIONF="$DATA/meta/version"; ROLL="$DATA/meta/rollover.tsv"; SCHED="$DATA/meta/schedule.tsv"; CALC="$DATA/meta/calc.tsv"; JLOG="$DATA/meta/undo.log"; JTOP="$DATA/meta/undo.top"
 }
 
 store_init() {

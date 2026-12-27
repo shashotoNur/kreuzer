@@ -11,6 +11,7 @@
 # BACKSPACE UP DOWN LEFT RIGHT HOME END DELETE PGUP PGDN CTRL_A CTRL_D CTRL_E
 # CTRL_K CTRL_U WHEELUP WHEELDOWN RESIZE IGNORE EOF UNKNOWN.
 # CTRL_Y CTRL_Z REDO UNDO
+# CTRL_X
 # Space and comma get names because the config file separates keys with commas.
 #
 # Every loop that waits for input calls input_read_key, so the layout is
@@ -41,6 +42,7 @@ input_read_key() {
     $'\x05') KEY=CTRL_E ;;
     $'\x0b') KEY=CTRL_K ;;
     $'\x15') KEY=CTRL_U ;;
+    $'\x18') KEY=CTRL_X ;;
     $'\x19') KEY=CTRL_Y ;;
     $'\x1a') KEY=CTRL_Z ;;
     $'\e')

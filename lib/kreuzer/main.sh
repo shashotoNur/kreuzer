@@ -15,7 +15,7 @@ shopt -s globasciiranges
 umask 077
 
 APP="kreuzer"
-VERSION="0.7.0"
+VERSION="0.8.0"
 
 if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
   echo "$APP needs bash 4.4 or newer" >&2; exit 1
@@ -31,8 +31,8 @@ KREUZER_MODULES=(
   config/config config/keys
   ui/theme ui/state
   data/store data/crypt data/categories data/wallets data/transactions data/budget data/rollover data/schedule data/trash data/journal data/verify data/migrate
-  domain/balances domain/totals domain/series domain/alerts domain/service
-  ui/term ui/input ui/canvas ui/widgets ui/datetime ui/form ui/draw
+  domain/balances domain/totals domain/series domain/alerts domain/service domain/calc
+  ui/term ui/input ui/canvas ui/widgets ui/datetime ui/form ui/draw ui/calc
   viz/bars viz/pie viz/blocks viz/entry
   screens/common screens/dashboard screens/transactions screens/daily screens/categories
   screens/wallets screens/budget screens/search screens/trash screens/scheduled

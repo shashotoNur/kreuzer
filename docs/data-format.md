@@ -7,6 +7,7 @@ All files are UTF-8, tab-separated, one record per line, under the data director
 ├── 2026-11.tsv        one file per month of transactions
 ├── meta/
 │   ├── categories.tsv
+│   ├── calc.tsv
 │   ├── wallets.tsv
 │   ├── quotas.tsv
 │   ├── budget.tsv
@@ -88,6 +89,19 @@ Scheduled transaction rules are stored as tab-separated records with these colum
 Day intervals use day arithmetic. Week intervals use `start + floor(7 * n * k)` days. Whole-month intervals use calendar months, clamped to the last day of the target month. Fractional-month intervals use 30 days multiplied by the fraction.
 
 A postponed date replaces the regular date of the current occurrence only. Advancing, skipping or confirming an occurrence increments `k` and clears its postponed date.
+
+## `meta/calc.tsv`
+
+Persistent calculator entries are stored as tab-separated records with these columns:
+
+| Column | Content |
+|---|---|
+| 1 | side: `L` (left) or `R` (right) |
+| 2 | note, `-` when empty |
+| 3 | expression |
+| 4 | result |
+
+The last 200 entries are retained. This file is not part of undo or `verify`.
 
 ## `meta/trash.tsv`
 

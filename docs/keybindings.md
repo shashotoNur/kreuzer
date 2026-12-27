@@ -21,6 +21,7 @@ These are the defaults. Change them in the `[keys]` section of `~/.config/kreuze
 | `goto_budget` | `6` | Budget |
 | `goto_search` | `7` | Search |
 | `goto_trash` | `8` | Trash |
+| `calc` | `=` | open the calculator |
 | `prev_month` | `[` | previous month |
 | `next_month` | `]` | next month |
 | `prev_day` | `h`, Left | previous day (previous month outside Daily) |
@@ -72,3 +73,7 @@ In an edit form, the **Parent** field moves the entry under another entry of the
 - **Mouse wheel:** Moves between form fields and picker items.
 
 Search syntax: free words match category, wallet and note. `from:DD/MM/YYYY`, `to:DD/MM/YYYY`, `min:12.50` and `max:99` filter. A word wrapped in slashes, such as `/rent|food/`, is a regular expression.
+
+## Calculator
+
+`=` opens it over any list screen. Type a note (optional) and an expression: numbers, `+ - * / ^`, parentheses, unary minus, postfix `%` (`50%` is 0.5) and `ans`, the result of the most recent entry. The result shows live. Left sends the calculation to the left column, Right to the right one, Enter to the active column. Tab switches between the note and the expression, Up and Down copy older entries of the active column back into the fields, Shift-Tab switches the active column, Ctrl-X deletes the selected entry, Esc closes. Move the cursor in a field with Home, End, Ctrl-A and Ctrl-E. Entries are stored in `meta/calc.tsv` (the last 200). Results are rounded to two decimals; arithmetic is binary floating point.

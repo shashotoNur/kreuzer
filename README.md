@@ -10,6 +10,8 @@ A terminal tracker for income, expenses and budgets. Full-screen, keyboard drive
 - Pie charts for income and expenses per month and per day, quota and budget bars, and wallet sparklines. Entry forms show live previews.
 - Trash for everything you remove, with restore and permanent delete. Orphaned transactions show `DELETED` until their category or wallet is restored.
 - Search across all months, sortable lists, manual reordering, configurable key bindings.
+- Persistent two-column calculator (`=`).
+- Scheduled transactions with reminders, rollover of budget results.
 - Command line for every record type, with table, TSV and JSON output, and shell completions.
 - Optional encryption at rest (gocryptfs)
 

@@ -303,3 +303,36 @@ seed_tree() {
   kz_keys Enter
   kz_wait "f: future"
 }
+
+@test "the calculator evaluates live, sends to a column, reuses ans, and persists" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys '='; kz_wait "Calculator"
+  kz_keys -l "2+3"; kz_wait "= 5.00"
+  kz_keys Enter
+  kz_wait_re '2\+3 +5\.00'
+  grep -q $'^L\t-\t2+3\t5.00$' "$KZ_DATA/meta/calc.tsv"
+  kz_keys -l "ans*2"; kz_wait "= 10.00"
+  kz_keys Right
+  kz_wait_re 'ans\*2 +10\.00'
+  grep -q $'^R\t-\tans\\*2\t10.00$' "$KZ_DATA/meta/calc.tsv"
+  kz_keys Escape; kz_wait_gone "Calculator"
+  kz_keys '='; kz_wait "ans 10.00"
+  kz_wait_re '2\+3 +5\.00'
+}
+
+@test "the calculator shows a message for a bad expression and does not send it" {
+  kz_start 100 30
+  kz_wait "Overview"
+  kz_keys '='; kz_wait "Calculator"
+  kz_keys -l "5/0"; kz_wait "division by zero"
+  kz_keys Enter; kz_wait "Not sent"
+  [ ! -s "$KZ_DATA/meta/calc.tsv" ]
+}
+
+@test "the calculator stacks its columns on a narrow terminal" {
+  kz_start 44 24
+  kz_wait "Overview"
+  kz_keys '='; kz_wait "Calculator"
+  kz_wait "Left"; kz_wait "Right"
+}
