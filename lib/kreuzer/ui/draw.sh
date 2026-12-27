@@ -86,7 +86,6 @@ draw_tabs() {
   done
 }
 
-
 # draw_markers COL UPROW DOWNROW HAS_ABOVE HAS_BELOW : scroll hints at the edge.
 draw_markers() {
   ((${4})) && canvas_put "$2" "$1" "${C_ACC}▲${RST}"
@@ -105,22 +104,34 @@ draw_viz_scrolled() {
   draw_markers $((COLS - 1)) "$BY0" "$BY1" $((VSCROLL > 0)) $((VSCROLL < max))
 }
 
+# Rendered rows are kept per index. Everything a row depends on is in the
+# signature: refresh bumps DVER whenever the data, the tree state or the
+# horizon change, and the layout flags cover resizes. A cursor move or a scroll
+# then only paints; it never formats a row twice.
+ROWC=(); ROWC2=(); ROWC_SIG=""
+
 # Only the visible slice of ROWS_DATA is formatted, so large months stay fast.
 # Every row goes through canvas_fit, so a row wider than the list is clipped by
 # cells instead of running into the chart pane or off the screen.
 draw_list() {
-  local n=${#ROWS_DATA[@]} i r=$((BY0 + 2)) pos=""
+  local n=${#ROWS_DATA[@]} i r=$((BY0 + 2)) pos="" sig
   screen_title
   ((SELECTABLE && n)) && pos="$((SEL + 1))/$n"
   text_clip "$TL" $((LW - ${#pos} - 1)); canvas_put "$BY0" "$LX" "${BOLD}${C_ACC}$CLIP${RST}"
   [[ -n $pos ]] && canvas_put "$BY0" $((LX + LW - ${#pos})) "${C_DIM}$pos${RST}"
   if [[ -n $CH ]]; then text_clip "$CH" "$LW"; canvas_put $((BY0 + 1)) "$LX" "${C_DIM}$CLIP${RST}"; fi
   if ((n == 0)); then canvas_put "$r" "$LX" "${C_DIM}Nothing here yet.${RST}"; return 0; fi
+  sig="$DVER|$n|$LW|$RH|$TXTIME|$TXWAL|$SCREEN|${HZ:-}|$ASCII"
+  if [[ $sig != "$ROWC_SIG" ]]; then ROWC=(); ROWC2=(); ROWC_SIG=$sig; fi
   for ((i = TOPROW; i < n && i < TOPROW + LV; i++)); do
-    RR2=""; ROW_I=$i
-    "screen_${SCREEN}_row" "${ROWS_DATA[i]}"
-    canvas_fit "$RR" "$LW"; RR=$FIT
-    if ((RH == 2)); then canvas_fit "$RR2" "$LW"; RR2=$FIT; fi
+    if [[ -n ${ROWC[i]+x} ]]; then RR=${ROWC[i]}; RR2=${ROWC2[i]}
+    else
+      RR2=""; ROW_I=$i
+      "screen_${SCREEN}_row" "${ROWS_DATA[i]}"
+      canvas_fit "$RR" "$LW"; RR=$FIT
+      if ((RH == 2)); then canvas_fit "$RR2" "$LW"; RR2=$FIT; fi
+      ROWC[i]=$RR; ROWC2[i]=$RR2
+    fi
     if ((SELECTABLE && i == SEL)); then
       canvas_highlight "$r" "$LX" "$LW" "$RR"
       ((RH == 2)) && canvas_highlight $((r + 1)) "$LX" "$LW" "$RR2"

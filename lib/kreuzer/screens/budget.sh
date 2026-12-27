@@ -11,18 +11,8 @@
 # transactions (and the current month) still shows up.
 
 screen_budget_load() {
-  local -a mf ms=(); local f b m
-  mapfile -t mf < <(store_months)
-  for f in "${mf[@]}"; do b=${f##*/}; ms+=("${b%.tsv}"); done
-  ms+=("$MONTH")
-  while IFS= read -r b; do ms+=("$b"); done < <(cut -f1 "$BUDG")
-  mapfile -t ms < <(printf '%s\n' "${ms[@]}" | sort -ur)
-  ROWS_DATA=(); SELECTABLE=1; TX=()
-  for m in "${ms[@]}"; do
-    [[ -n $m ]] || continue
-    totals_month "$m"; budget_for_month "$m"
-    ROWS_DATA+=("$m"$'\t'"$BUD"$'\t'"$EXP"$'\t'"$INC")
-  done
+  totals_history
+  SELECTABLE=1; TX=()
 }
 
 screen_budget_row() {

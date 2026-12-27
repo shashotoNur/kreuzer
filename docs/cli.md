@@ -11,7 +11,7 @@ Reading verbs (`list`, `show`) work while the interface is open. Writing verbs n
 | `wallet` | `list`, `add NAME`, `edit REF`, `delete REF` |
 | `budget` | `show`, `set AMOUNT`, `rollover MONTH MONTHS [--category X]` |
 | `trash` | `list`, `restore ID`, `purge ID`, `empty` |
-| `schedule` | `add`, `list`, `confirm ID`, `skip ID`, `postpone ID DATE` |
+| `schedule` | `add`, `list`, `edit ID`, `delete ID`, `confirm ID`, `skip ID`, `postpone ID DATE` |
 | `due` | `list` |
 
 Options, anywhere on the line: `-a/--amount`, `-c/--category`, `-w/--wallet`, `-d/--date` (DD/MM/YYYY, DD/MM, YYYY-MM-DD, `today`), `-t/--time` (HH:MM, `now`, `none`), `-n/--note`, `-p/--parent` (id or `none`), `-m/--month`, `-f/--format` (table, tsv or json), `-y/--yes`, `-i/--income`, `-e/--expense`, `--children`, `--since`, `--until`, `--min`, `--max`, `--text`, `--from-wallet`, `--to-wallet`, `--fee`, `--name`, `--open`, `--open-date`, `--lower`, `--upper`. Use `--lower=-5` or `--` for values that start with a dash.
@@ -29,6 +29,10 @@ Rollover spreads one month's leftover or overspend over the next 1 to 12 months 
 ## Scheduled transactions
 
 `schedule add -e|-i -a AMOUNT -c CATEGORY -w WALLET --every N --unit day|week|month [--start DATE] [--end DATE] [--lead DAYS] [-n NOTE]` creates a rule. `--every` is a whole number, `1/2` or `1/4` (not for days). `--lead` is how many days before the date it shows up as due (default 1).
+
+`schedule edit ID` changes a rule. Give at least one of `--amount`, `--category`, `--wallet`, `--note`, `--unit`, `--every`, `--start`, `--end` (a date or `none`) or `--lead`. Income or expense cannot be changed.
+
+`schedule delete ID` moves a rule to the trash, from where it can be restored. It asks for confirmation, or needs `--yes` when there is no terminal.
 
 `due` lists occurrences whose lead window has started, including overdue ones. `schedule list` shows each rule's next occurrence.
 

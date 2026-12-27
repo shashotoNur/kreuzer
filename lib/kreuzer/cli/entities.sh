@@ -180,13 +180,15 @@ cli_trash_empty() {
   echo "trash emptied"
 }
 
-
 cli_budget_show() {
-  local b base radj
+  local b base radj=0
   cli_month
   budget_base_month "$CLI_MONTH"; base=$BUD
-  rollover_adj "$CLI_MONTH" T; radj=$RADJ
-  budget_for_month "$CLI_MONTH"; b=$BUD
+  b=$base
+  if ((base > 0)); then
+    rollover_adj "$CLI_MONTH" T; radj=$RADJ
+    b=$((base + radj)); ((b < 1)) && b=1
+  fi
   totals_month "$CLI_MONTH"
   {
     printf 'field\tvalue\n'

@@ -18,7 +18,7 @@ SHELL := bash
 # tabs into spaces, which breaks make with a confusing error.
 .RECIPEPREFIX := >
 
-.PHONY: check test dist man install uninstall clean
+.PHONY: check test dist man install uninstall clean bench
 
 check:
 > @for f in $(SOURCES) tests/*.sh; do bash -n "$$f" || exit 1; done; echo "syntax ok: $(words $(SOURCES)) files"
@@ -58,3 +58,6 @@ uninstall:
 
 clean:
 > rm -rf dist
+
+bench:
+> bash tools/bench.sh run

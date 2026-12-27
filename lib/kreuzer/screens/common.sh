@@ -47,38 +47,41 @@ ROWS_DEPTH=(); ROWS_NCH=(); ROWS_DIM=(); ROWS_PAR=()
 # "search" (matches shown under their ancestors). Fills ROWS_DATA in tree order
 # and TX with the matching top-level rows only, because children are already
 # part of their parent's amount and must not reach the charts a second time.
+# In search mode only the ancestors of matches are loaded in addition to the
+# matches, not the whole history.
 screen_tx_tree() {
-  local mode=$1 line hits="" dep nch dim par
-  local -a hit=() all=() topl=()
+  local mode=$1 n nt hf="" af="" of tf
   shift
   ROWS_DATA=(); ROWS_DEPTH=(); ROWS_NCH=(); ROWS_DIM=(); ROWS_PAR=(); TX=()
   (($#)) || return 0
-  F_CHILDREN=1; tx_load "$@"; hit=("${TX[@]}")
-  ((${#hit[@]})) || { TX=(); return 0; }
-  mapfile -t topl < <(printf '%s\n' "${hit[@]}" | awk -F'\t' '$11 !~ /^[0-9]+$/' | cut -f1-10)
+  tf=$(mktemp -p "${XDG_RUNTIME_DIR:-/dev/shm}") || return 1
+  F_CHILDREN=1; F_IDS=""; tx_stream "$@" >"$tf"
+  [[ -s $tf ]] || { rm -f "$tf"; return 0; }
   if [[ $mode == search ]]; then
-    hits=$(printf '%s\n' "${hit[@]}" | cut -f1 | tr '\n' ' ')
-    # Ancestors of a match may not match themselves, so the full set is needed.
-    tx_filter_clear; F_CHILDREN=1; tx_load "$@"; all=("${TX[@]}")
-  else all=("${hit[@]}"); fi
-  while IFS= read -r line; do
-    dim=${line##*$'\t'}; line=${line%$'\t'*}
-    nch=${line##*$'\t'}; line=${line%$'\t'*}
-    dep=${line##*$'\t'}; line=${line%$'\t'*}
-    par=${line##*$'\t'}; line=${line%$'\t'*}
-    ROWS_DATA+=("$line"); ROWS_PAR+=("$par"); ROWS_DEPTH+=("$dep"); ROWS_NCH+=("$nch"); ROWS_DIM+=("$dim")
-  done < <(printf '%s\n' "${all[@]}" | awk -F'\t' -v mode="$mode" -v hits="$hits" -v exps="${!TX_EXP[*]}" -v all="$EXP_ALL" '
+    hf=$(mktemp) || { rm -f "$tf"; return 1; }
+    af=$(mktemp) || { rm -f "$tf" "$hf"; return 1; }
+    cut -f1 "$tf" >"$hf"
+    # Ancestors only matter when a match is itself a sub-entry.
+    if awk -F'\t' '$11 ~ /^[0-9]+$/ { f = 1; exit } END { exit !f }' "$tf"; then
+      tx_ancestor_ids "$hf" "$@" >"$af"
+      if (($(wc -l <"$af") > $(wc -l <"$hf"))); then
+        tx_filter_clear; F_CHILDREN=1; F_IDS=$af; tx_stream "$@" >"$tf"; F_IDS=""
+      fi
+    fi
+  fi
+  of=$(mktemp -p "${XDG_RUNTIME_DIR:-/dev/shm}") || { rm -f "$tf"; [[ -z $hf ]] || rm -f "$hf" "$af"; return 1; }
+  awk -F'\t' -v mode="$mode" -v hf="$hf" -v exps="${!TX_EXP[*]}" -v all="$EXP_ALL" '
     function vis(i) { return mode != "search" || (i in show) }
     function walk(i, d,   k, n, shown) {
       n = nc[i] + 0; shown = 0
       for (k = 1; k <= n; k++) if (vis(kid[i, k])) shown++
-      print base[i] "\t" par[i] "\t" d "\t" shown "\t" ((mode == "search" && !(i in hit)) ? 1 : 0)
-      if (mode == "search" || ((i in ex) != all))
+      m++; OR[m] = base[i]; OP[m] = par[i]; OD[m] = d; OC[m] = shown; OM[m] = (mode == "search" && !(i in hit)) ? 1 : 0
+      if (mode == "search" || mode == "search-all" || ((i in ex) != all))
         for (k = 1; k <= n; k++) if (vis(kid[i, k])) walk(kid[i, k], d + 1)
     }
     BEGIN {
       n = split(exps, e, " "); for (i = 1; i <= n; i++) ex[e[i]] = 1
-      n = split(hits, h, " "); for (i = 1; i <= n; i++) hit[h[i]] = 1
+      if (hf != "") while ((getline l < hf) > 0) hit[l] = 1
     }
     $1 == "" { next }
     { id = $1; par[id] = $11; line = $0; sub(/\t[^\t]*$/, "", line); base[id] = line; row[id] = 1; ord[++cnt] = id }
@@ -89,8 +92,36 @@ screen_tx_tree() {
       }
       if (mode == "search") for (id in hit) { x = id; while ((x in row) && !(x in show)) { show[x] = 1; x = par[x] } }
       for (i = 1; i <= nr; i++) if (vis(root[i])) walk(root[i], 1)
-    }')
-  TX=("${topl[@]}")
+      # one block per array, so bash can load each with a single mapfile
+      # last block: TX, the matching top-level rows in sort order
+      for (i = 1; i <= cnt; i++) {
+        id = ord[i]
+        if (par[id] !~ /^[0-9]+$/ && (mode != "search" || (id in hit))) top[++nt] = base[id]
+      }
+      print m + 0
+      print nt + 0
+      for (i = 1; i <= m; i++) print OR[i]
+      for (i = 1; i <= m; i++) print OP[i]
+      for (i = 1; i <= m; i++) print OD[i]
+      for (i = 1; i <= m; i++) print OC[i]
+      for (i = 1; i <= m; i++) print OM[i]
+      for (i = 1; i <= nt; i++) print top[i]
+    }' "$tf" >"$of"
+  {
+    read -r n
+    read -r nt
+    TX=()
+    if ((n)); then
+      mapfile -t -n "$n" ROWS_DATA
+      mapfile -t -n "$n" ROWS_PAR
+      mapfile -t -n "$n" ROWS_DEPTH
+      mapfile -t -n "$n" ROWS_NCH
+      mapfile -t -n "$n" ROWS_DIM
+    fi
+    if ((nt)); then mapfile -t -n "$nt" TX; fi
+  } <"$of"
+  rm -f "$of" "$tf"
+  [[ -z $hf ]] || rm -f "$hf" "$af"
 }
 
 # One transaction row. Input is a tx_load row (10 fields); depth, child count and

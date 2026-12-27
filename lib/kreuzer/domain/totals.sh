@@ -57,3 +57,39 @@ totals_apply_rollover() { # month
     CS[i]="$id"$'\t'"$kd"$'\t'"$nm"$'\t'"$sp"$'\t'"$q"
   done
 }
+
+# totals_history -> ROWS_DATA ("month budget spent income", newest first).
+# One awk pass for every month. The effective budget is worked out the same way
+# as budget_for_month plus rollover_calc, but for all months at once: walk the
+# months in order, take each decision's result (budget with installments minus
+# spending, before clamping) and spread it over the following months. The
+# budget and rollover files are read in BEGIN, so a missing file is just empty.
+totals_history() {
+  local -a mf
+  mapfile -t mf < <(store_months)
+  ((${#mf[@]})) || mf=(/dev/null)
+  mapfile -t ROWS_DATA < <(awk -F'\t' -v OFS='\t' -v bf="$BUDG" -v rf="$ROLL" -v cur="$MONTH" '
+    function mi(s) { return substr(s, 1, 4) * 12 + substr(s, 6, 2) - 1 }
+    function ms(i) { return sprintf("%04d-%02d", int(i / 12), i % 12 + 1) }
+    function base(m,   k, best, v) { best = ""; v = 0; for (k in bud) if (k <= m && k > best) { best = k; v = bud[k] } return v }
+    BEGIN {
+      while ((getline l < bf) > 0) { split(l, a, "\t"); if (a[1] != "") { bud[a[1]] = a[2] + 0; mon[a[1]] = 1 } }
+      while ((getline l < rf) > 0) { split(l, a, "\t"); if (a[2] == "T" && a[3] + 0 > 0) rn[a[1]] = a[3] + 0 }
+      mon[cur] = 1
+    }
+    {
+      m = FILENAME; sub(/.*\//, "", m); sub(/\.tsv$/, "", m)
+      if (m ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]$/) mon[m] = 1
+      if ($1 != "" && $10 !~ /^[0-9]+$/) { if ($4 == "E") ex[m] += $5; else if ($4 == "I") inc[m] += $5 }
+    }
+    END {
+      maxi = 0; start = -1
+      for (m in mon) if (mi(m) > maxi) maxi = mi(m)
+      for (m in rn) if (start < 0 || mi(m) < start) start = mi(m)
+      if (start >= 0) for (i = start; i <= maxi; i++) {
+        m = ms(i); r = base(m) + inst[i] - ex[m]
+        if (m in rn) { n = rn[m]; q = int(r / n); rem = r - q * n; for (j = 1; j <= n; j++) inst[i + j] += q + (j == 1 ? rem : 0) }
+      }
+      for (m in mon) { b = base(m); if (b > 0) { b += inst[mi(m)]; if (b < 1) b = 1 } print m, b, ex[m] + 0, inc[m] + 0 }
+    }' "${mf[@]}" | sort -r)
+}

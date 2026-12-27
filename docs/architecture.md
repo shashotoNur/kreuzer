@@ -9,9 +9,9 @@ A module may only use modules in layers above it in this diagram. That rule prev
 ```mermaid
 flowchart TD
     CORE[core: text, money, dates, list, log, deps] --> CFG[config: config, keys]
-    CORE --> DATA[data: store, categories, wallets, transactions, budget, trash]
+    CORE --> DATA[data: store, crypt, categories, wallets, transactions, budget, rollover, schedule, trash, journal, verify, migrate]
     CFG --> DATA
-    DATA --> DOM[domain: balances, totals, series, alerts]
+    DATA --> DOM[domain: balances, totals, series, alerts, service, calc]
     CORE --> UI[ui: term, input, canvas, widgets, form, draw]
     CFG --> UI
     DOM --> VIZ[viz: bars, pie, blocks, entry]
@@ -45,6 +45,8 @@ Load order is the `KREUZER_MODULES` array in `main.sh`. Function bodies are reso
 `draw` builds the whole frame in a buffer and writes it once. It only renders cached data. `refresh` reloads data and then draws, so moving the cursor never starts `awk`.
 
 `refresh` bumps `DVER`. Every chart cache key includes it, so a reload invalidates all caches without any bookkeeping. Call `refresh` after any write and the charts are current.
+
+Row cache: draw_list keeps formatted rows per index, keyed by DVER, layout flags and screen, so cursor moves do no formatting. Balance cache: balances_load keeps per-file sums keyed by inode, size and mtime. Both rely on refresh bumping DVER after every write.
 
 **Transaction trees:** Transaction lists show a tree. `screen_tx_tree` fills `ROWS_DATA` with plain 10-field rows in tree order. The parallel arrays `ROWS_DEPTH`, `ROWS_NCH`, `ROWS_DIM` and `ROWS_PAR` carry the tree information, so code that reads a row remains unchanged. `TX` holds top-level rows only, because children are part of their parent's amount.
 

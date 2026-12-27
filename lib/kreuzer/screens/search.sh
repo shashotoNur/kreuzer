@@ -8,9 +8,17 @@
 
 screen_search_load() {
   local -a mf
+  local mode=search
+
   mapfile -t mf < <(store_months)
   tx_parse_query "$QUERY"
-  screen_tx_tree search "${mf[@]}"
+
+  if [[ -z $F_FROM && -z $F_TO && -z $F_MIN &&
+        -z $F_MAX && -z $F_TEXT ]]; then
+    mode=search-all
+  fi
+
+  screen_tx_tree "$mode" "${mf[@]}"
   SELECTABLE=1
 }
 

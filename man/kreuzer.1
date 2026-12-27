@@ -23,10 +23,10 @@ Expenses and outgoing transfers are negative.
 \f[B]backup\f[R]
 Write a timestamped \f[CR].tar.gz\f[R] of the data directory next to it
 and print its path.
-.PP
-\f[B]undo\f[R], \f[B]redo\f[R] / : Revert or repeat the last recorded
-data change.
-See /usr/share/doc/kreuzer/cli.md., then make man
+.TP
+\f[B]undo\f[R], \f[B]redo\f[R]
+Revert or repeat the last recorded data change.
+See /usr/share/doc/kreuzer/cli.md.
 .TP
 \f[B]verify\f[R]
 Check the data files for consistency (ids, amounts, transfers,
@@ -36,6 +36,13 @@ Exit status 1 when a problem is found.
 \f[B]tx\f[R], \f[B]category\f[R], \f[B]wallet\f[R], \f[B]budget\f[R], \f[B]trash\f[R] \f[I]verb\f[R] [\f[I]options\f[R]]
 Manage data from the command line.
 See /usr/share/doc/kreuzer/cli.md.
+.TP
+\f[B]schedule\f[R] \f[I]verb\f[R] [\f[I]options\f[R]]
+Manage scheduled transactions.
+See /usr/share/doc/kreuzer/cli.md.
+.TP
+\f[B]due\f[R] [\f[B]list\f[R]]
+List scheduled transactions that are due or coming up.
 .TP
 \f[B]completion\f[R] \f[I]shell\f[R]
 Print the completion script for \f[B]bash\f[R], \f[B]zsh\f[R] or
@@ -80,6 +87,17 @@ distinct glyphs.
 .TP
 \f[B]XDG_CONFIG_HOME\f[R]
 Base directory for the configuration file.
+.TP
+\f[B]KREUZER_PASSFILE\f[R]
+File with the encryption passphrase, like \f[B]\-\-passfile\f[R].
+.TP
+\f[B]COLORTERM\f[R]
+With \f[CR]colors=auto\f[R], truecolor is used when this is
+\f[CR]truecolor\f[R] or \f[CR]24bit\f[R].
+.TP
+\f[B]XDG_RUNTIME_DIR\f[R]
+Base directory for the mount point of encrypted data.
+Falls back to \f[I]/tmp/kreuzer\-UID\f[R].
 .TP
 \f[B]KREUZER_LIBDIR\f[R]
 Override the library directory (development and tests).
@@ -130,4 +148,4 @@ A terminal of at least 20 columns by 8 rows.
 The layout adapts to the width; UTF\-8 and truecolor are recommended.
 .SH SEE ALSO
 The documentation in \f[I]/usr/share/doc/kreuzer\f[R] (architecture,
-data format and key bindings).
+command line, data format, encryption and key bindings).

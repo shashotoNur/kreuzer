@@ -26,13 +26,20 @@ Without a command it starts the interactive interface. Press **?** inside it for
 **backup**
 :   Write a timestamped `.tar.gz` of the data directory next to it and print its path.
 
-**undo**, **redo** / :   Revert or repeat the last recorded data change. See /usr/share/doc/kreuzer/cli.md., then make man
+**undo**, **redo**
+:   Revert or repeat the last recorded data change. See /usr/share/doc/kreuzer/cli.md.
 
 **verify**
 :   Check the data files for consistency (ids, amounts, transfers, sub-entry rules) without changing them. Exit status 1 when a problem is found.
 
 **tx**, **category**, **wallet**, **budget**, **trash** *verb* [*options*]
 :   Manage data from the command line. See /usr/share/doc/kreuzer/cli.md.
+
+**schedule** *verb* [*options*]
+:   Manage scheduled transactions. See /usr/share/doc/kreuzer/cli.md.
+
+**due** [**list**]
+:   List scheduled transactions that are due or coming up.
 
 **completion** *shell*
 :   Print the completion script for **bash**, **zsh** or **fish**.
@@ -71,6 +78,15 @@ Without a command it starts the interactive interface. Press **?** inside it for
 **XDG_CONFIG_HOME**
 :   Base directory for the configuration file.
 
+**KREUZER_PASSFILE**
+:   File with the encryption passphrase, like **\-\-passfile**.
+
+**COLORTERM**
+:   With `colors=auto`, truecolor is used when this is `truecolor` or `24bit`.
+
+**XDG_RUNTIME_DIR**
+:   Base directory for the mount point of encrypted data. Falls back to */tmp/kreuzer-UID*.
+
 **KREUZER_LIBDIR**
 :   Override the library directory (development and tests).
 
@@ -103,4 +119,4 @@ bash 4.4 or newer, GNU awk, coreutils, util-linux, findutils, grep and tar. A te
 
 # SEE ALSO
 
-The documentation in */usr/share/doc/kreuzer* (architecture, data format and key bindings).
+The documentation in */usr/share/doc/kreuzer* (architecture, command line, data format, encryption and key bindings).

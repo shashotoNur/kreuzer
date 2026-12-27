@@ -21,12 +21,22 @@
 
 RINST=0; RRES=0; RBASE=0; RADJ=0; RN=0; RFILES=()
 
-# rollover_files MONTH excl|incl -> RFILES : month files before (or up to) MONTH.
+# rollover_min TARGET -> RMIN : the earliest month with a decision for TARGET
+# (empty when there is none). Months before it cannot affect any installment.
+rollover_min() {
+  RMIN=""
+  [[ -s $ROLL ]] || return 0
+  RMIN=$(awk -F'\t' -v t="$1" '$2 == t && $3 > 0 && (m == "" || $1 < m) { m = $1 } END { print m }' "$ROLL")
+}
+
+# rollover_files MONTH excl|incl MINMONTH -> RFILES : month files from MINMONTH
+# up to (or through) MONTH.
 rollover_files() {
   local f b
   RFILES=()
   while IFS= read -r f; do
     b=${f##*/}; b=${b%.tsv}
+    [[ $b < $3 ]] && continue
     if [[ $b < $1 ]] || [[ $2 == incl && $b == "$1" ]]; then RFILES+=("$f"); fi
   done < <(store_months)
 }
@@ -36,7 +46,7 @@ rollover_files() {
 rollover_calc() {
   local out incl=excl
   [[ $3 == 1 ]] && incl=incl
-  rollover_files "$1" "$incl"
+  rollover_min "$2"; rollover_files "$1" "$incl" "${RMIN:-$1}"
   out=$(awk -F'\t' -v target="$2" -v x="$1" -v res="$3" '
     function mi(s) { return substr(s, 1, 4) * 12 + substr(s, 6, 2) - 1 }
     function ms(i) { return sprintf("%04d-%02d", int(i / 12), i % 12 + 1) }

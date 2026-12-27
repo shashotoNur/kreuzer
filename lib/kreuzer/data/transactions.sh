@@ -4,7 +4,7 @@
 # data/transactions.sh - month files: filtering, sorting, search queries
 #
 # Depends on : data/store.sh, date_parse, money_parse, CATS, WALS
-# Provides   : tx_filter_clear tx_parse_query tx_load tx_load_month tx_save tx_save_transfer tx_transfer_parts
+# Provides   : tx_filter_clear tx_parse_query tx_load tx_stream tx_load_month tx_save tx_save_transfer tx_transfer_parts
 # Globals    : F_FROM F_TO F_MIN F_MAX F_TEXT F_RE  (filter, set by tx_parse_query)
 #
 # meta month file (YYYY-MM.tsv) columns:
@@ -12,7 +12,7 @@
 # tx_load output rows (what the screens consume):
 #   id, "date time", kind, cents, category, wallet, note, transfer_id, category_id, wallet_id
 
-tx_filter_clear() { F_FROM=; F_TO=; F_MIN=; F_MAX=; F_TEXT=; F_RE=0; F_CHILDREN=0; }
+tx_filter_clear() { F_FROM=; F_TO=; F_MIN=; F_MAX=; F_TEXT=; F_RE=0; F_CHILDREN=0; F_IDS=; }
 
 # Query syntax: free words plus from:DD/MM/YYYY to:DD/MM/YYYY min:12.50 max:99.
 # A word wrapped in slashes (/rent|food/) switches to regular-expression matching.
@@ -40,21 +40,29 @@ tx_parse_query() {
 # DELETED. That is also what makes trash restore re-link everything for free.
 # The search text goes through the environment to avoid shell quoting problems
 # with arbitrary user input.
-tx_load() {
-  local skey
+tx_load() { mapfile -t TX < <(tx_stream "$@"); }
+
+# The same rows on stdout, for callers that only pipe them on: filling a bash
+# array and printing it again is slow with tens of thousands of rows.
+tx_stream() {
+  local skey coll=${LC_ALL-}
   case $TXSORT in
     amount) skey="4,4n" ;; category) skey="5,5f" ;; wallet) skey="6,6f" ;; type) skey="3,3" ;; *) skey="2,2" ;;
   esac
   ((TXREV)) && skey+="r"
-  mapfile -t TX < <(TXT="$F_TEXT" awk -F'\t' -v OFS='\t' -v from="$F_FROM" -v to="$F_TO" \
-    -v mn="$F_MIN" -v mx="$F_MAX" -v re="$F_RE" -v inc="${F_CHILDREN:-0}" -v cf="$CATS" -v wf="$WALS" '
+  # Dates and amounts compare the same byte by byte, which is much faster.
+  [[ $TXSORT == category || $TXSORT == wallet ]] || coll=C
+  TXT="$F_TEXT" awk -F'\t' -v OFS='\t' -v from="$F_FROM" -v to="$F_TO" \
+    -v mn="$F_MIN" -v mx="$F_MAX" -v re="$F_RE" -v idf="${F_IDS:-}" -v inc="${F_CHILDREN:-0}" -v cf="$CATS" -v wf="$WALS" '
     BEGIN {
       while ((getline l < cf) > 0) { split(l, a, "\t"); cn[a[1]] = a[3] }
       while ((getline l < wf) > 0) { split(l, a, "\t"); wn[a[1]] = a[2] }
       txt = tolower(ENVIRON["TXT"])
+      if (idf != "") { while ((getline l < idf) > 0) idset[l] = 1; useids = 1 }
     }
     {
       if ($1 == "") next
+      if (useids && !($1 in idset)) next
       if ($10 ~ /^[0-9]+$/ && inc != 1) next
       c = ($6 == "-") ? "Transfer" : (($6 in cn) ? cn[$6] : "DELETED")
       w = ($7 in wn) ? wn[$7] : "DELETED"
@@ -68,7 +76,7 @@ tx_load() {
       }
       if (inc == 1) print $1, $2 " " $3, $4, $5, c, w, $9, $8, $6, $7, $10
       else print $1, $2 " " $3, $4, $5, c, w, $9, $8, $6, $7
-    }' "$@" | sort -t$'\t' -k"$skey" -k1,1n)
+    }' "$@" | LC_ALL=$coll sort -t$'\t' -k"$skey" -k1,1n
 }
 
 tx_load_month() {
@@ -166,4 +174,22 @@ tx_transfer_parts() {
   while IFS=$'\t' read -r r1 r2 r3 r4 r5 r6 r7 r8 r9 r10; do
     case $r4 in TO) TP_FROM=$r7; TP_AMT=$r5; TP_NOTE=$r9 ;; TI) TP_TO=$r7 ;; E) TP_FEE=$r5 ;; esac
   done < <(awk -F'\t' -v t="$1" '$8==t' "$DATA/${2:0:7}.tsv")
+}
+
+# tx_ancestor_ids HITS_FILE FILE... : prints each id in HITS_FILE once, then every
+# ancestor of those entries that is not one of them. The ids go through files,
+# not arguments or the environment, because a single argument is limited to
+# 128 KB, which a broad search exceeds.
+tx_ancestor_ids() {
+  local hf=$1
+  shift
+  awk -F'\t' -v hf="$hf" '
+    BEGIN { while ((getline l < hf) > 0) h[l] = 1 }
+    { par[$1] = $10 }
+    END {
+      for (i in h) {
+        print i; x = par[i]; g = 0
+        while (x ~ /^[0-9]+$/ && g++ < 1000) { if (!(x in h) && !(x in a)) { a[x] = 1; print x } x = par[x] }
+      }
+    }' "$@"
 }

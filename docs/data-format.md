@@ -14,7 +14,10 @@ All files are UTF-8, tab-separated, one record per line, under the data director
 │   ├── rollover.tsv
 │   ├── schedule.tsv
 │   ├── trash.tsv
-│   └── seq            last id handed out
+│   ├── seq            last id handed out
+│   ├── version        data format number
+│   ├── undo.log       undo journal
+│   └── undo.top       number of applied undo steps
 └── .lock              held while the app runs
 ```
 
@@ -105,7 +108,7 @@ The last 200 entries are retained. This file is not part of undo or `verify`.
 
 ## `meta/trash.tsv`
 
-`trash_id`, `deleted_at` (epoch seconds), `kind` (`T` transaction, `C` category, `W` wallet), `source_file` (the month file for `T`, otherwise `-`), then the original record verbatim. Transaction records have 10 columns since format 2. Restoring copies the record back with its original id. All rows of a transfer are trashed and restored together.
+`trash_id`, `deleted_at` (epoch seconds), `kind` (`T` transaction, `C` category, `W` wallet, `S` schedule), `source_file` (the month file for `T`, otherwise `-`), then the original record verbatim. Transaction records have 10 columns since format 2. Restoring copies the record back with its original id. All rows of a transfer are trashed and restored together.
 
 ## Undo journal
 

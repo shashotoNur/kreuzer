@@ -17,7 +17,7 @@ A terminal tracker for income, expenses and budgets. Full-screen, keyboard drive
 
 ## Requirements
 
-bash 4.4 or newer, GNU awk, and coreutils, util-linux (`flock`), findutils, grep and tar. A UTF-8 terminal with truecolor and at least 70x20 characters. Run `kreuzer --check` to verify.
+bash 4.4 or newer, GNU awk, and coreutils, util-linux (`flock`), findutils, grep and tar. A UTF-8 terminal with truecolor and at least 20x8 characters. Run `kreuzer --check` to verify.
 
 gocryptfs and fuse3 are optional, needed only for encryption.
 
@@ -49,6 +49,10 @@ make dist && install -Dm755 dist/kreuzer ~/.local/bin/kreuzer
 kreuzer                         start the interface
 kreuzer export [YYYY-MM]        print a month as CSV
 kreuzer backup                  write a .tar.gz of the data directory
+kreuzer verify                  check the data files for consistency
+kreuzer undo|redo               revert or repeat the last data change
+kreuzer due                     list scheduled transactions that are due
+kreuzer schedule ...            manage scheduled transactions (docs/cli.md)
 kreuzer --dump-keys             print the active key bindings
 kreuzer --check                 check dependencies and show paths
 kreuzer tx|category|wallet|budget|trash ...
@@ -57,7 +61,7 @@ kreuzer completion bash|zsh|fish
 kreuzer encrypt|decrypt|passwd
 ```
 
-Press `?` inside the app for the key list. The screens are numbered 1 to 8 (dashboard, transactions, daily, categories, wallets, budget, search, trash). `i`, `x` and `t` add an income, expense or transfer from anywhere. See [docs/keybindings.md](docs/keybindings.md).
+Press `?` inside the app for the key list. The screens are numbered 1 to 9 (dashboard, transactions, daily, categories, wallets, budget, search, trash, scheduled). `i`, `x` and `t` add an income, expense or transfer from anywhere. See [docs/keybindings.md](docs/keybindings.md).
 
 ## Files
 
@@ -69,6 +73,8 @@ The first start asks for your currency and creates a first wallet and starter ca
 ## Documentation
 
 - [docs/architecture.md](docs/architecture.md): layers, conventions, how to add a screen.
+- [docs/cli.md](docs/cli.md): command line.
+- [docs/encryption.md](docs/encryption.md): encryption at rest.
 - [docs/data-format.md](docs/data-format.md): file layouts.
 - [docs/keybindings.md](docs/keybindings.md): default keys.
 - [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).

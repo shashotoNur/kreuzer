@@ -11,20 +11,50 @@
 # meta/wallets.tsv columns: id, name, opening_cents, opening_date, lower, upper, sort_order
 # WB rows: id, name, balance, lower, upper (sorted by sort_order)
 
-# Balance = opening balance plus every movement on or after the opening date,
-# across all month files, computed in one awk pass. Nothing is cached on disk, so
-# the files stay the single source of truth.
-# Transfers need no special case: the TO and TI legs are ordinary signed rows, so
-# they cancel out in net worth by themselves.
+# Balance = opening balance plus every movement on or after the opening date
+# (children excluded), across all month files. Per-file sums are cached for the
+# life of the process, keyed by inode, size and mtime to the nanosecond: every
+# writer either appends (size changes) or replaces the file (new inode), so an
+# unchanged key means unchanged content. A reload therefore costs one stat call
+# plus an awk pass over only the files that changed. The cache is dropped
+# whenever the wallets file changes, because opening dates decide which rows
+# count.
+declare -gA BAL_KEY=() BAL_SUM=()
+BAL_WKEY=""
+
 balances_load() {
-  local -a mf; mapfile -t mf < <(store_months)
-  mapfile -t WB < <(awk -F'\t' -v OFS='\t' '
-    FILENAME==ARGV[1] { if ($1=="") next; name[$1]=$2; bal[$1]=$3; od[$1]=$4; lo[$1]=$5; up[$1]=$6; so[$1]=$7; next }
-    { if ($10 ~ /^[0-9]+$/) next; w=$7; if (!(w in name)) next; if ($2 < od[w]) next; d=$5; if ($4=="E"||$4=="TO") d=-d; bal[w]+=d }
-    END { for (w in name) print so[w], w, name[w], bal[w], lo[w], up[w] }' "$WALS" "${mf[@]}" |
-    sort -t$'\t' -k1,1n -k2,2n | cut -f2-)
+  local -a mf chg=() wid=() wnm=() wop=() wlo=() wup=() wso=()
+  local i s y name key f w k id nm op od lo up so b rows=""
+  mapfile -t mf < <(store_months)
+  key=$(stat -c '%i %s %.9Y' "$WALS" 2>/dev/null)
+  if [[ $key != "$BAL_WKEY" ]]; then BAL_KEY=(); BAL_SUM=(); BAL_WKEY=$key; fi
+  while IFS=$'\t' read -r id nm op od lo up so; do
+    [[ -n $id ]] || continue
+    wid+=("$id"); wnm+=("$nm"); wop+=("$op"); wlo+=("$lo"); wup+=("$up"); wso+=("$so")
+  done <"$WALS"
+  if ((${#mf[@]})); then
+    while read -r i s y name; do
+      key="$i $s $y"
+      [[ ${BAL_KEY["$name"]:-} == "$key" ]] || { chg+=("$name"); BAL_KEY["$name"]=$key; }
+    done < <(stat -c '%i %s %.9Y %n' "${mf[@]}")
+  fi
+  if ((${#chg[@]})); then
+    for f in "${chg[@]}"; do for id in "${wid[@]}"; do BAL_SUM["$f|$id"]=0; done; done
+    while IFS=$'\t' read -r f w s; do BAL_SUM["$f|$w"]=$s; done < <(awk -F'\t' '
+      FILENAME == ARGV[1] { if ($1 != "") od[$1] = $4; next }
+      { w = $7; if (!(w in od) || $10 ~ /^[0-9]+$/ || $2 < od[w]) next
+        d = $5; if ($4 == "E" || $4 == "TO") d = -d; t[FILENAME SUBSEP w] += d }
+      END { for (k in t) { split(k, a, SUBSEP); print a[1] "\t" a[2] "\t" t[k] } }' "$WALS" "${chg[@]}")
+  fi
+  for k in "${!wid[@]}"; do
+    id=${wid[k]}; b=${wop[k]}
+    for f in "${mf[@]}"; do s=${BAL_SUM["$f|$id"]:-0}; b=$((b + s)); done
+    rows+="${wso[k]}"$'\t'"$id"$'\t'"${wnm[k]}"$'\t'"$b"$'\t'"${wlo[k]}"$'\t'"${wup[k]}"$'\n'
+  done
+  WB=()
+  [[ -n $rows ]] && mapfile -t WB < <(printf '%s' "$rows" | sort -t$'\t' -k1,1n -k2,2n | cut -f2-)
   NW=0; WMAX=1
-  local line id nm b lo up
+  local line
   for line in "${WB[@]}"; do
     IFS=$'\t' read -r id nm b lo up <<<"$line"
     NW=$((NW + b)); ((b > WMAX)) && WMAX=$b

@@ -4,7 +4,7 @@
 
 | Command | Effect |
 |---|---|
-| `kreuzer encrypt` | Convert existing data. Keeps the old directory and a plain backup until you delete them. |
+| `kreuzer encrypt` | Convert existing data. Keeps the old directory and a plain backup until you delete them. `--delete-plain` removes both right away (an ordinary delete, not a secure erase). |
 | `kreuzer decrypt` | Convert back to plaintext, permanently. `--master-key` unlocks with the master key, `--remove-encrypted` deletes the ciphertext. |
 | `kreuzer passwd` | Change the passphrase. |
 

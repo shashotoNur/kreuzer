@@ -4,6 +4,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.9.0]
+
+### Changed
+
+- Faster reloads: one-pass budget history, incremental wallet balances, search that loads only the ancestors of matches (and no longer fails with tens of thousands of matches), cached row rendering, a rollover that reads only the months it needs, and much faster loading of large and empty searches.
+
 ## [0.8.0]
 
 ### Added
