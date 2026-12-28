@@ -1,4 +1,4 @@
-# kreuzer
+# <img src="site/favicon.svg" alt="" width="32" height="32"> kreuzer
 
 A terminal tracker for income, expenses and budgets. Full-screen, keyboard driven, written in bash. Data is plain tab-separated files, one per month, so it stays readable and easy to back up.
 
