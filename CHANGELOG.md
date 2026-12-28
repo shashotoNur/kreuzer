@@ -4,6 +4,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [1.0.0]
+
+### Added
+- Screenshots, a website (`site/`) deployed with GitHub Pages, and `tools/demo.sh` to fill a throwaway directory with demo data.
+- AUR install instructions and the meaning of the name in the README.
+
+### Changed
+- Code cleanup: four-space indentation, grouped functions, shorter comments and unused code removed.
+
+### Fixed
+- The quota chart heading read "Quota cli_usage" instead of "Quota usage".
+- `tx list` ran the `date` command to set its default sort key.
+- The chart smoke test failed with `TERM=linux`.
+
 ## [0.9.0]
 
 ### Changed

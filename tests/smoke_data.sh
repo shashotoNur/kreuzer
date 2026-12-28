@@ -12,24 +12,36 @@ KREUZER_LIBDIR=$root/lib/kreuzer
 source "$KREUZER_LIBDIR/main.sh" || exit 1
 draw() { :; }
 
-tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-CFG[data_dir]=$tmp; CFG[currency]='$'; config_apply; store_set_paths
-mkdir -p "$DATA/meta"; touch "$QUOTAS" "$BUDG" "$TRASH"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+CFG[data_dir]=$tmp
+CFG[currency]='$'
+config_apply
+store_set_paths
+mkdir -p "$DATA/meta"
+touch "$QUOTAS" "$BUDG" "$TRASH"
 printf '1\tCash\t10000\t2026-01-01\t400000\t-\t1\n' >"$WALS"
 printf '2\tE\tFood\t1\n3\tI\tSalary\t2\n' >"$CATS"
 M1=$DATA/2026-11.tsv
 printf '4\t2026-11-03\t-\tE\t1250\t2\t1\t-\tlunch\n5\t2026-11-01\t-\tI\t300000\t3\t1\t-\t-\n' >"$M1"
 printf '6\t2026-11-05\t-\tTO\t1000\t-\t1\t9\t-\n7\t2026-11-05\t-\tTI\t1000\t-\t1\t9\t-\n' >>"$M1"
 echo 7 >"$SEQ"
-MONTH=2026-10; SCREEN=dashboard
+MONTH=2026-10
+SCREEN=dashboard
 
 fail=0
-check() { if [[ $2 == "$3" ]]; then echo "ok   $1"; else echo "FAIL $1: got [$2] want [$3]"; fail=1; fi; }
+check() { if [[ $2 == "$3" ]]; then echo "ok   $1"; else
+    echo "FAIL $1: got [$2] want [$3]"
+    fail=1
+fi; }
 
 balances_load
-entry_pick_expense; check "expense picker" "${PICK[*]}" "2	Food"
-entry_pick_wallet; check "wallet picker" "${PICK[0]}" "1	Cash"
-entry_default_date; check "default date is today" "$DMY" "$(date +%d/%m/%Y)"
+entry_pick_expense
+check "expense picker" "${PICK[*]}" "2	Food"
+entry_pick_wallet
+check "wallet picker" "${PICK[0]}" "1	Cash"
+entry_default_date
+check "default date is today" "$DMY" "$(date +%d/%m/%Y)"
 
 alerts_check 2026-11 2 1 "" E
 check "lower bound warning" "${ALERTS[0]:0:15}" "W:Warning: Cash"
@@ -57,5 +69,7 @@ check "category trashed" "$(wc -l <"$CATS")" 1
 trash_restore "$(<"$TRASH")"
 check "category restored at the end" "$(tail -1 "$CATS")" $'3\tI\tSalary\t2'
 
-((fail)) && { echo "FAILED"; exit 1; }
+((fail)) && {
+    echo "FAILED"; exit 1
+}
 echo "all passed"

@@ -11,19 +11,19 @@
 # shells. Heredocs are quoted: nothing in them is expanded here.
 
 cli_completion() {
-  case $1 in
-    bash) completion_bash ;;
-    zsh) completion_zsh ;;
-    fish) completion_fish ;;
-    *) cli_usage_err "usage: $APP completion bash|zsh|fish" ;;
-  esac
+    case $1 in
+        bash) completion_bash ;;
+        zsh) completion_zsh ;;
+        fish) completion_fish ;;
+        *) cli_usage_err "usage: $APP completion bash|zsh|fish" ;;
+    esac
 }
 
 # COMP_WORDS keeps the user's quoting, so backslashes and a leading quote are
 # stripped from the current word before it is matched. Replies are escaped with
 # %q, which is what makes "Eating out" complete as Eating\ out.
 completion_bash() {
-  cat <<'EOF'
+    cat <<'EOF'
 # bash completion for kreuzer
 _kreuzer() {
   local line cur
@@ -43,7 +43,7 @@ EOF
 }
 
 completion_zsh() {
-  cat <<'EOF'
+    cat <<'EOF'
 #compdef kreuzer
 _kreuzer() {
   local -a c
@@ -55,7 +55,7 @@ EOF
 }
 
 completion_fish() {
-  cat <<'EOF'
+    cat <<'EOF'
 # fish completion for kreuzer
 function __kreuzer_complete
     set -l words (commandline -opc)

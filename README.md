@@ -2,6 +2,34 @@
 
 A terminal tracker for income, expenses and budgets. Full-screen, keyboard driven, written in bash. Data is plain tab-separated files, one per month, so it stays readable and easy to back up.
 
+![Dashboard with income, expense and budget charts](docs/screenshots/dashboard.png)
+
+The name comes from the [Kreuzer](https://en.wikipedia.org/wiki/Kreuzer) (German, roughly "KROY-tser"), a small coin once used in southern Germany, Austria and Switzerland. It was named after the cross (*Kreuz*) stamped on it.
+
+## Screenshots
+
+All figures are made-up demo data. Run `tools/demo.sh` to try it yourself.
+
+### Transactions
+
+![Transactions of one month beside the charts](docs/screenshots/transactions.png)
+
+### Categories
+
+![Categories with monthly quotas](docs/screenshots/categories.png)
+
+### Wallets
+
+![Wallet balances, bounds and history](docs/screenshots/wallets.png)
+
+### Budget
+
+![Monthly budget history](docs/screenshots/budget.png)
+
+### Scheduled
+
+![Upcoming scheduled transactions](docs/screenshots/scheduled.png)
+
 ## Features
 
 - Income and expense categories, with an optional monthly quota per expense category.
@@ -24,6 +52,20 @@ gocryptfs and fuse3 are optional, needed only for encryption.
 On Arch and its derivatives: `sudo pacman -S gawk coreutils util-linux findutils grep tar`.
 
 ## Install
+
+On Arch and its derivatives, kreuzer is on the [AUR](https://aur.archlinux.org/packages/kreuzer). Use an AUR helper:
+
+```bash
+yay -S kreuzer               # or: paru -S kreuzer
+```
+
+Or build the package by hand:
+
+```bash
+git clone https://aur.archlinux.org/kreuzer.git
+cd kreuzer
+makepkg -si
+```
 
 From a checkout:
 

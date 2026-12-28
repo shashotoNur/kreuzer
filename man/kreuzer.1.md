@@ -2,6 +2,7 @@
 title: KREUZER
 section: 1
 header: User Commands
+footer: kreuzer 1.0.0
 ---
 
 # NAME

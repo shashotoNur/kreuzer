@@ -12,24 +12,35 @@ root=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)
 lib=$root/lib/kreuzer
 
 for m in core/log core/text core/list core/money core/dates config/config config/keys \
-  ui/theme ui/state data/store data/categories data/transactions data/budget data/rollover data/trash \
-  domain/balances domain/totals domain/series domain/alerts ui/term ui/canvas \
-  viz/bars viz/pie viz/blocks screens/common screens/dashboard screens/transactions \
-  screens/daily screens/categories screens/wallets screens/budget screens/search screens/trash; do
-  # shellcheck source=/dev/null
-  source "$lib/$m.sh" || exit 1
+    ui/theme ui/state data/store data/categories data/transactions data/budget data/rollover data/trash \
+    domain/balances domain/totals domain/series domain/alerts ui/term ui/canvas \
+    viz/bars viz/pie viz/blocks screens/common screens/dashboard screens/transactions \
+    screens/daily screens/categories screens/wallets screens/budget screens/search screens/trash; do
+    # shellcheck source=/dev/null
+    source "$lib/$m.sh" || exit 1
 done
 
-tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-CFG[data_dir]=$tmp; CFG[currency]='$'; config_apply; store_set_paths
-mkdir -p "$DATA/meta"; touch "$QUOTAS" "$BUDG" "$TRASH"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+CFG[data_dir]=$tmp
+CFG[currency]='$'
+config_apply
+store_set_paths
+mkdir -p "$DATA/meta"
+touch "$QUOTAS" "$BUDG" "$TRASH"
 printf '1\tCash\t10000\t2026-01-01\t-\t-\t1\n' >"$WALS"
 printf '2\tE\tFood\t1\n3\tI\tSalary\t2\n' >"$CATS"
 printf '4\t2026-11-03\t-\tE\t1250\t2\t1\t-\tlunch\n5\t2026-11-01\t-\tI\t300000\t3\t1\t-\t-\n' >"$DATA/2026-11.tsv"
-MONTH=2026-11; MONTH_LABEL="November 2026"; LW=60; TXWAL=0
+MONTH=2026-11
+MONTH_LABEL="November 2026"
+LW=60
+TXWAL=0
 
 fail=0
-check() { if [[ $2 == "$3" ]]; then echo "ok   $1"; else echo "FAIL $1: got [$2] want [$3]"; fail=1; fi; }
+check() { if [[ $2 == "$3" ]]; then echo "ok   $1"; else
+    echo "FAIL $1: got [$2] want [$3]"
+    fail=1
+fi; }
 
 balances_load
 # shellcheck disable=SC2016
@@ -55,16 +66,21 @@ check "wallet count" "${#ROWS_DATA[@]}" 1
 screen_budget_load
 check "budget has the viewed month" "${ROWS_DATA[0]%%$'\t'*}" 2026-11
 
-QUERY="lunch"; screen_search_load
+QUERY="lunch"
+screen_search_load
 check "search finds one match" "${#ROWS_DATA[@]}" 1
 
 screen_trash_load
 check "trash starts empty" "${#ROWS_DATA[@]}" 0
 
-SCREEN=daily; DAY_LABEL="x"; ROWS_DATA=(a b); screen_daily_title
+SCREEN=daily
+DAY_LABEL="x"
+ROWS_DATA=(a b)
+screen_daily_title
 [[ $TL == "Day: x - 2 items - sort: date"* ]] && r=yes || r=no
 check "screen_title dispatch" "$r" yes
 
-((fail)) && { echo "FAILED"; exit 1; }
+((fail)) && {
+    echo "FAILED"; exit 1
+}
 echo "all passed"
-

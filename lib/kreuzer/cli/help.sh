@@ -8,7 +8,7 @@
 
 # Plain text on stdout so it works in pipes and before any config exists.
 cli_usage() {
-  cat <<EOF
+    cat <<EOF
 $APP $VERSION - income, expense and budget tracker
 
 Usage: $APP [command]

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kreuzer: track your money on your own computer</title>
+<meta name="description" content="A free income, expense and budget tracker for Linux. No account, and your data stays with you.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root { --bg:#181820; --sel:#343c50; --line:#6b6b7b; --text:#d8d8e0; --dim:#9a9aaa; --blue:#97bfea; --green:#a9dba8; --red:#f0a0a2; --yellow:#ecca92;
+    --mono:'JetBrains Mono',ui-monospace,monospace; color-scheme:dark }
+* { box-sizing:border-box; margin:0; padding:0 }
+body { background:var(--bg); color:var(--text); font:1.05rem/1.6 'Atkinson Hyperlegible',system-ui,sans-serif; min-height:100vh; display:grid; grid-template-rows:auto 1fr auto }
+header, footer { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; justify-content:space-between; padding:.8rem 1.25rem; font-family:var(--mono); font-size:.9rem }
+header { border-bottom:1px solid var(--line) }
+footer { border-top:1px solid var(--line); color:var(--dim) }
+a { color:var(--blue) }
+header b { color:var(--blue) }
+.shell { display:grid; grid-template-columns:13rem minmax(0,1fr) }
+nav { border-right:1px solid var(--line); padding:1rem .6rem; font-family:var(--mono); font-size:.92rem }
+nav a { display:block; padding:.4rem .6rem; color:var(--text); text-decoration:none; white-space:nowrap }
+nav a span, kbd { color:var(--dim); margin-right:.6rem }
+nav a[aria-current] { background:var(--sel); color:var(--blue); font-weight:700 }
+a:focus-visible, button:focus-visible { outline:2px solid var(--yellow); outline-offset:2px }
+main { padding:2rem clamp(1rem,4vw,3rem) 3rem }
+section { max-width:62rem; scroll-margin-top:1rem }
+section + section { margin-top:3rem }
+.js section { display:none; margin:0 }
+.js section.on { display:block }
+h1, h2, h3 { font-family:var(--mono); color:var(--blue); line-height:1.25 }
+h1 { font-size:clamp(1.7rem,4vw,2.6rem); color:var(--text); margin-bottom:1rem }
+h2 { font-size:1.4rem; margin-bottom:1rem }
+h3 { font-size:1rem; margin:1.8rem 0 .4rem }
+p, ul { max-width:42rem; margin-bottom:.8rem }
+ul { padding-left:1.2rem }
+img { display:block; width:100%; height:auto; border:1px solid var(--line); margin-top:1.5rem }
+.button { display:inline-block; font-family:var(--mono); font-weight:700; background:var(--blue); color:var(--bg); padding:.6rem 1.1rem; text-decoration:none; margin:.4rem 1rem 0 0 }
+dl { display:grid; grid-template-columns:11rem 1fr; max-width:52rem }
+dt, dd { padding:.8rem 0; border-bottom:1px solid var(--sel) }
+dt { font-family:var(--mono); font-weight:700; color:var(--green) }
+.tabs { display:flex; flex-wrap:wrap; gap:.4rem }
+button { font:700 .85rem var(--mono); background:none; color:var(--text); border:1px solid var(--line); padding:.45rem .8rem; cursor:pointer }
+button[aria-pressed=true] { background:var(--sel); color:var(--blue); border-color:var(--blue) }
+pre { display:flex; gap:1rem; align-items:center; justify-content:space-between; border:1px solid var(--line); padding:.7rem .9rem; margin:.5rem 0 1rem; max-width:42rem }
+code { font-family:var(--mono); font-size:.9rem; color:var(--green); white-space:pre-wrap; overflow-wrap:anywhere }
+.note { border-left:3px solid var(--yellow); padding-left:.9rem }
+@media (max-width:46rem) {
+    .shell { display:block }
+    nav { display:flex; overflow-x:auto; border:0; border-bottom:1px solid var(--line); padding:.5rem }
+    dl { display:block }
+    dt { border:0; padding-bottom:0 }
+    .keys { display:none }
+}
+</style>
+</head>
+<body>
+<header><span><b>kreuzer</b> money tracker</span><a href="https://github.com/shashotoNur/kreuzer">Source code on GitHub</a></header>
+<div class="shell">
+<nav aria-label="Sections">
+    <a href="#home"><span>1</span>Home</a>
+    <a href="#features"><span>2</span>What it does</a>
+    <a href="#screens"><span>3</span>Screens</a>
+    <a href="#install"><span>4</span>Install</a>
+    <a href="#start"><span>5</span>First steps</a>
+    <a href="#privacy"><span>6</span>Your data</a>
+</nav>
+<main>
+<section id="home">
+    <h1>Know where your money goes</h1>
+    <p>kreuzer records what you earn and spend, and shows how much of your monthly budget is left. It is free, needs no account, and keeps everything on your own computer.</p>
+    <p class="note">It runs on Linux, inside a terminal window. You mostly press single keys, and can use the mouse too.</p>
+    <a class="button" href="#install">Install kreuzer</a><a href="#screens">See the screens</a>
+    <img src="screenshots/dashboard.png" alt="The dashboard: income, expenses, budget, wallet balances and pie charts">
+</section>
+<section id="features">
+    <h2>What it does</h2>
+    <dl>
+        <dt>Spending</dt><dd>Add income and expenses under categories such as rent, food or transport.</dd>
+        <dt>Budget</dt><dd>Set a monthly budget and limits per category. You get a warning when you go over, and nothing is blocked.</dd>
+        <dt>Wallets</dt><dd>Keep cash, bank and savings apart, move money between them, and get warned when one runs low.</dd>
+        <dt>Regular bills</dt><dd>Schedule rent, salary or subscriptions. kreuzer reminds you when you open it, and you confirm each one.</dd>
+        <dt>Charts</dt><dd>See the month as pie charts and bars.</dd>
+        <dt>Mistakes</dt><dd>Undo a change, or restore deleted items from the trash.</dd>
+    </dl>
+</section>
+<section id="screens">
+    <h2>Screens</h2>
+    <div class="tabs">
+        <button aria-pressed="true" data-shot="dashboard">Dashboard</button>
+        <button aria-pressed="false" data-shot="transactions">Transactions</button>
+        <button aria-pressed="false" data-shot="categories">Categories</button>
+        <button aria-pressed="false" data-shot="wallets">Wallets</button>
+        <button aria-pressed="false" data-shot="budget">Budget</button>
+        <button aria-pressed="false" data-shot="scheduled">Scheduled</button>
+    </div>
+    <img id="shot" src="screenshots/dashboard.png" alt="Dashboard screen with demo data">
+    <p>All figures shown are made up.</p>
+</section>
+<section id="install">
+    <h2>Install</h2>
+    <p>Open your terminal, paste the command for your system, and press Enter. You may be asked for your password.</p>
+    <h3>Arch, CachyOS, EndeavourOS</h3>
+    <pre><code>yay -S kreuzer</code><button data-copy>Copy</button></pre>
+    <p>No <code>yay</code>? Use <code>paru -S kreuzer</code> if you have paru.</p>
+    <h3>Ubuntu, Debian, Linux Mint</h3>
+    <pre><code>sudo apt install git make gawk
+git clone https://github.com/shashotoNur/kreuzer
+cd kreuzer
+sudo make install</code><button data-copy>Copy</button></pre>
+    <p>Then type <code>kreuzer</code> to start. Windows and macOS are not supported.</p>
+</section>
+<section id="start">
+    <h2>First steps</h2>
+    <p>On first start, kreuzer asks for your currency and creates a wallet and some starter categories. Then:</p>
+    <dl>
+        <dt>x</dt><dd>Add an expense</dd>
+        <dt>i</dt><dd>Add income</dd>
+        <dt>t</dt><dd>Move money between wallets</dd>
+        <dt>1 to 9</dt><dd>Switch screens</dd>
+        <dt>?</dt><dd>Show all keys</dd>
+        <dt>q</dt><dd>Quit</dd>
+    </dl>
+</section>
+<section id="privacy">
+    <h2>Your data</h2>
+    <p>Your records are plain files in <code>Documents/kreuzer</code> in your home folder. kreuzer does not send them anywhere.</p>
+    <h3>Back up</h3>
+    <p>This makes a compressed copy next to your data folder. Keep a copy on another drive.</p>
+    <pre><code>kreuzer backup</code><button data-copy>Copy</button></pre>
+    <h3>Lock with a passphrase</h3>
+    <p>Encryption is optional and needs <code>gocryptfs</code> and <code>fuse3</code>. Store your passphrase safely: losing it can mean losing your records.</p>
+    <pre><code>kreuzer encrypt</code><button data-copy>Copy</button></pre>
+</section>
+</main>
+</div>
+<footer><span class="keys"><kbd>1-6</kbd>Sections <kbd>[</kbd>Previous <kbd>]</kbd>Next</span><span>Free software, GPL-3.0-or-later</span></footer>
+<script>
+const pages = [...document.querySelectorAll('section')];
+const links = [...document.querySelectorAll('nav a')];
+const index = () => Math.max(0, pages.findIndex(p => '#' + p.id === location.hash));
+function show() {
+    const i = index();
+    pages.forEach((p, n) => p.classList.toggle('on', n === i));
+    links.forEach((a, n) => n === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    scrollTo(0, 0);
+}
+document.documentElement.classList.add('js');
+addEventListener('hashchange', show);
+addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    let i = Number(e.key) - 1;
+    if (e.key === '[') i = index() - 1;
+    if (e.key === ']') i = index() + 1;
+    if (pages[i]) location.hash = pages[i].id;
+});
+document.querySelectorAll('[data-shot]').forEach(b => b.onclick = () => {
+    const img = document.getElementById('shot');
+    img.src = `screenshots/${b.dataset.shot}.png`;
+    img.alt = `${b.textContent} screen with demo data`;
+    document.querySelectorAll('[data-shot]').forEach(o => o.setAttribute('aria-pressed', o === b));
+});
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    try {
+        await navigator.clipboard.writeText(b.previousElementSibling.textContent);
+        b.textContent = 'Copied';
+    } catch {
+        b.textContent = 'Select and copy';
+    }
+});
+show();
+</script>
+</body>
+</html>

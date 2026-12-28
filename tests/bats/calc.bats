@@ -4,13 +4,13 @@
 # Calculator: evaluator table, injection attempts, saved entries, key binding.
 
 setup() {
-  export ROOT
-  ROOT=$(cd "$BATS_TEST_DIRNAME/../.." && pwd)
-  export NO_COLOR=1 LC_ALL=C.UTF-8
+    export ROOT
+    ROOT=$(cd "$BATS_TEST_DIRNAME/../.." && pwd)
+    export NO_COLOR=1 LC_ALL=C.UTF-8
 }
 
 @test "evaluator: results table (ans is 21.5)" {
-  cat >"$BATS_TEST_TMPDIR/table" <<'EOF'
+    cat >"$BATS_TEST_TMPDIR/table" <<'EOF'
 1+2*3|ok|7.00
 (1+2)*3|ok|9.00
 10/4|ok|2.50
@@ -50,7 +50,7 @@ $(echo hi)|err|unexpected character
 ()|err|unexpected )
 *2|err|unexpected *
 EOF
-  run bash -c '
+    run bash -c '
     source "$ROOT/lib/kreuzer/main.sh"; bad=0; CALC_ANS=21.5
     while IFS="|" read -r e want result; do
         calc_eval "$e"; got="$CALC_ST|$CALC_RES$CALC_ERR"
@@ -58,17 +58,17 @@ EOF
         [[ $got == "$want" ]] || { echo "[$e] got $got want $want"; bad=1; }
     done <"$1"
     exit $bad' _ "$BATS_TEST_TMPDIR/table"
-  [ "$status" -eq 0 ]
+    [ "$status" -eq 0 ]
 }
 
 @test "evaluator: a very long expression is refused" {
-  run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; e=$(printf "1+%.0s" {1..101})1; calc_eval "$e"; echo "$CALC_ST $CALC_ERR"'
-  [ "$output" = "err too long" ]
+    run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; e=$(printf "1+%.0s" {1..101})1; calc_eval "$e"; echo "$CALC_ST $CALC_ERR"'
+    [ "$output" = "err too long" ]
 }
 
 @test "evaluator: injection attempts are errors and have no side effect" {
-  cd "$BATS_TEST_TMPDIR"
-  run bash -c '
+    cd "$BATS_TEST_TMPDIR"
+    run bash -c '
     source "$ROOT/lib/kreuzer/main.sh"; bad=0
     for e in "\$(touch pwned)" "\`touch pwned\`" "a[\$(touch pwned)]" "1;touch pwned" "1\"; system(\"touch pwned\"); \"" \
              "x[0]" "1 \\ 2" "ENVIRON[\"HOME\"]" "1 > pwned" "system(\"touch pwned\")"; do
@@ -77,36 +77,36 @@ EOF
     done
     [[ -e pwned ]] && { echo "side effect"; bad=1; }
     exit $bad'
-  [ "$status" -eq 0 ]
-  [ ! -e pwned ]
+    [ "$status" -eq 0 ]
+    [ ! -e pwned ]
 }
 
 @test "entries survive a restart and ans is the last one" {
-  run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; CALC=$1
+    run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; CALC=$1
     calc_load; calc_add L "a	b" "1+2" 3.00; calc_add R - "ans*2" 6.00; calc_save
     CALC_S=(); calc_load; echo "${#CALC_S[@]} $CALC_ANS ${CALC_N[0]} ${CALC_E[1]}"; cat "$CALC"' _ "$BATS_TEST_TMPDIR/calc.tsv"
-  [ "${lines[0]}" = "2 6.00 a b ans*2" ]
-  [ "${lines[1]}" = $'L\ta b\t1+2\t3.00' ]
+    [ "${lines[0]}" = "2 6.00 a b ans*2" ]
+    [ "${lines[1]}" = $'L\ta b\t1+2\t3.00' ]
 }
 
 @test "at most 200 entries are kept, and removing the last one moves ans back" {
-  run bash -c 'source "$ROOT/lib/kreuzer/main.sh"
+    run bash -c 'source "$ROOT/lib/kreuzer/main.sh"
     for i in $(seq 205); do calc_add L - "$i" "$i.00"; done
     echo "${#CALC_S[@]} ${CALC_E[0]} $CALC_ANS"
     calc_remove 199; echo "$CALC_ANS"'
-  [ "${lines[0]}" = "200 6 205.00" ]
-  [ "${lines[1]}" = "204.00" ]
+    [ "${lines[0]}" = "200 6 205.00" ]
+    [ "${lines[1]}" = "204.00" ]
 }
 
 @test "hand-edited bad lines are skipped" {
-  printf 'X\t-\t1\t1.00\nL\t-\t\t1.00\nL\t-\t1+1\tabc\nL\t-\t2+2\t4.00\n' >"$BATS_TEST_TMPDIR/calc.tsv"
-  run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; CALC=$1; calc_load; echo "${#CALC_S[@]} $CALC_ANS"' _ "$BATS_TEST_TMPDIR/calc.tsv"
-  [ "$output" = "1 4.00" ]
+    printf 'X\t-\t1\t1.00\nL\t-\t\t1.00\nL\t-\t1+1\tabc\nL\t-\t2+2\t4.00\n' >"$BATS_TEST_TMPDIR/calc.tsv"
+    run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; CALC=$1; calc_load; echo "${#CALC_S[@]} $CALC_ANS"' _ "$BATS_TEST_TMPDIR/calc.tsv"
+    [ "$output" = "1 4.00" ]
 }
 
 @test "the = key is bound, and a binding of = survives the config file" {
-  run "$ROOT/bin/kreuzer" --dump-keys
-  [[ $output == *"calc=="* ]]
-  run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; CONF_DIR=$1; CONF_FILE=$1/k.conf; config_write; KEYDEF[calc]=x; config_load; echo "${KEYDEF[calc]}"' _ "$BATS_TEST_TMPDIR"
-  [ "$output" = "=" ]
+    run "$ROOT/bin/kreuzer" --dump-keys
+    [[ $output == *"calc=="* ]]
+    run bash -c 'source "$ROOT/lib/kreuzer/main.sh"; CONF_DIR=$1; CONF_FILE=$1/k.conf; config_write; KEYDEF[calc]=x; config_load; echo "${KEYDEF[calc]}"' _ "$BATS_TEST_TMPDIR"
+    [ "$output" = "=" ]
 }

@@ -19,7 +19,7 @@ Both must pass. If you changed `main.sh` or the module list, also run `make dist
 
 ## Style
 
-- Follow the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html), except that names use plain underscores (`module_verb`) and indentation is two spaces.
+- Follow the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html), except that names use plain underscores (`module_verb`) and indentation is four spaces.
 - Start each file with the standard header: purpose, `Depends on`, `Provides`, and any globals it sets. Keep it accurate.
 - Respect the layer order in [docs/architecture.md](docs/architecture.md). `data/` and `domain/` must not call UI code.
 - Return values through documented out-variables, not `$(...)`, in anything called from the draw loop.
